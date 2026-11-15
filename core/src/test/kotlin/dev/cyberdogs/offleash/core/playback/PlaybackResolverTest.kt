@@ -25,7 +25,9 @@ import org.junit.Test
 /**
  * Road-switching (Phase 2, as amended): account road first when signed
  * in, the anonymous road as an ordered context cascade
- * (IOS, then ANDROID) behind it.
+ * (VISIONOS, then IOS, then ANDROID) behind it. VISIONOS leads since
+ * 0.10.1 — its stream URLs are the classic, ungated kind (see the
+ * context's own doc for the measured evidence).
  *
  * The routing fake keys on the request body's exact quoted clientName —
  * `"clientName":"ANDROID"` does not match an ANDROID_VR-style body
@@ -35,7 +37,9 @@ import org.junit.Test
  * The `derived_*.json` player fixtures are DERIVED-SYNTHETIC (hand-built
  * to the documented player shape; no real account capture exists). The
  * ANDROID one's best format mirrors the 2026-10-23 probe: itag 251 at
- * 139055 bps.
+ * 139055 bps. `player_visionos.json` is a REAL capture (2026-11-15,
+ * "Blinding Lights", served anonymously with a visitor id): its best
+ * format is itag 251 at 143824 bps.
  */
 class PlaybackResolverTest {
 
@@ -49,6 +53,7 @@ class PlaybackResolverTest {
     /** A client whose player answers are fixed per context. */
     private fun routingClient(
         webRemix: HttpResponse,
+        visionos: HttpResponse,
         ios: HttpResponse,
         android: HttpResponse,
     ): YoutubeiClient {
@@ -56,6 +61,7 @@ class PlaybackResolverTest {
             val b = body ?: ""
             when {
                 b.contains("\"clientName\":\"WEB_REMIX\"") -> webRemix
+                b.contains("\"clientName\":\"VISIONOS\"") -> visionos
                 b.contains("\"clientName\":\"ANDROID\"") -> android
                 b.contains("\"clientName\":\"IOS\"") -> ios
                 else -> HttpResponse(500, "{}")
@@ -71,25 +77,27 @@ class PlaybackResolverTest {
     // ------------------------------------------------------------------
 
     @Test
-    fun signedOutServedByIosFirst() {
+    fun signedOutServedByVisionOsFirst() {
         val client = routingClient(
             webRemix = HttpResponse(500, "{}"),
+            visionos = ok("player_visionos.json"),
             ios = ok("player_ios.json"),
             android = ok("derived_player_android.json"),
         )
-        val resolved = PlaybackResolver(client).resolve("dQw4w9WgXcQ", null)
+        val resolved = PlaybackResolver(client).resolve("J7p4bzqLvCw", null)
         assertEquals("anonymous", resolved.servedByRoad)
         assertEquals(
-            listOf(RoadAttempt("anonymous", "served:IOS")),
+            listOf(RoadAttempt("anonymous", "served:VISIONOS")),
             resolved.attempts
         )
-        assertEquals(136544, resolved.info.bitrate) // iOS fixture's itag 251
+        assertEquals(143824, resolved.info.bitrate) // visionOS capture's itag 251
     }
 
     @Test
-    fun signedOutIosRefusedAndroidServes() {
+    fun signedOutVisionOsAndIosRefusedAndroidServes() {
         val client = routingClient(
             webRemix = HttpResponse(500, "{}"),
+            visionos = ok("player_unplayable.json"),
             ios = ok("player_unplayable.json"),
             android = ok("derived_player_android.json"),
         )
@@ -97,6 +105,7 @@ class PlaybackResolverTest {
         assertEquals("anonymous", resolved.servedByRoad)
         assertEquals(
             listOf(
+                RoadAttempt("anonymous", "PlayerRefused:VISIONOS"),
                 RoadAttempt("anonymous", "PlayerRefused:IOS"),
                 RoadAttempt("anonymous", "served:ANDROID"),
             ),
@@ -110,7 +119,8 @@ class PlaybackResolverTest {
     fun signedOutBothRefusedRethrowsFirstContextsException() {
         val client = routingClient(
             webRemix = HttpResponse(500, "{}"),
-            ios = ok("player_unplayable.json"), // PlayerRefused (iOS, first)
+            visionos = ok("player_unplayable.json"), // PlayerRefused (VISIONOS, first)
+            ios = ok("player_unplayable.json"),
             android = HttpResponse(400, preconditionBody), // ContextRejected
         )
         try {
@@ -130,6 +140,7 @@ class PlaybackResolverTest {
     fun signedInAccountRoadServes() {
         val client = routingClient(
             webRemix = ok("derived_player_webremix.json"),
+            visionos = ok("player_visionos.json"),
             ios = ok("player_ios.json"),
             android = ok("derived_player_android.json"),
         )
@@ -142,27 +153,29 @@ class PlaybackResolverTest {
     }
 
     @Test
-    fun signedInAccountRefusedFallsBackToIos() {
+    fun signedInAccountRefusedFallsBackToVisionOs() {
         val client = routingClient(
             webRemix = ok("player_unplayable.json"),
+            visionos = ok("player_visionos.json"),
             ios = ok("player_ios.json"),
             android = ok("derived_player_android.json"),
         )
-        val resolved = PlaybackResolver(client).resolve("dQw4w9WgXcQ", session)
+        val resolved = PlaybackResolver(client).resolve("J7p4bzqLvCw", session)
         assertEquals("anonymous", resolved.servedByRoad)
         assertEquals(
             listOf(
                 RoadAttempt("account", "PlayerRefused"),
-                RoadAttempt("anonymous", "served:IOS"),
+                RoadAttempt("anonymous", "served:VISIONOS"),
             ),
             resolved.attempts
         )
     }
 
     @Test
-    fun signedInAccountAndIosRefusedAndroidServes() {
+    fun signedInAccountVisionOsAndIosRefusedAndroidServes() {
         val client = routingClient(
             webRemix = ok("player_unplayable.json"),
+            visionos = ok("player_unplayable.json"),
             ios = ok("player_unplayable.json"),
             android = ok("derived_player_android.json"),
         )
@@ -171,6 +184,7 @@ class PlaybackResolverTest {
         assertEquals(
             listOf(
                 RoadAttempt("account", "PlayerRefused"),
+                RoadAttempt("anonymous", "PlayerRefused:VISIONOS"),
                 RoadAttempt("anonymous", "PlayerRefused:IOS"),
                 RoadAttempt("anonymous", "served:ANDROID"),
             ),
@@ -182,7 +196,8 @@ class PlaybackResolverTest {
     fun signedInAllRoadsRefusedCarriesFirstAnonymousError() {
         val client = routingClient(
             webRemix = ok("player_unplayable.json"),
-            ios = ok("player_unplayable.json"), // PlayerRefused (first anon)
+            visionos = ok("player_unplayable.json"), // PlayerRefused (first anon)
+            ios = ok("player_unplayable.json"),
             android = HttpResponse(400, preconditionBody), // ContextRejected
         )
         try {
@@ -290,15 +305,131 @@ class PlaybackResolverTest {
     }
 
     @Test
-    fun anonymousRoadIsIosThenAndroid() {
+    fun anonymousRoadIsVisionOsThenIosThenAndroid() {
         assertEquals(
-            listOf(YoutubeiContexts.IOS, YoutubeiContexts.ANDROID),
+            listOf(
+                YoutubeiContexts.VISIONOS,
+                YoutubeiContexts.IOS,
+                YoutubeiContexts.ANDROID,
+            ),
             YoutubeiContexts.ANONYMOUS_ROAD
         )
         // Existing contexts carry no androidSdkVersion.
         assertEquals(null, YoutubeiContexts.IOS.androidSdkVersion)
         assertEquals(null, YoutubeiContexts.WEB_REMIX.androidSdkVersion)
         assertEquals(34, YoutubeiContexts.ANDROID.androidSdkVersion)
+    }
+
+    @Test
+    fun visionOsContextRecordCarriesTheVisitorAndClassicFlags() {
+        // The two 0.10.1 mechanism pins: VISIONOS player requests
+        // carry a visitor id, and its stream URLs are the classic
+        // kind the app must not window-shape. Every other context
+        // keeps both flags off (today's behavior, unchanged).
+        val v = YoutubeiContexts.VISIONOS
+        assertEquals("VISIONOS", v.clientName)
+        assertEquals("1.02", v.clientVersion)
+        assertTrue(v.needsVisitorId)
+        assertTrue(v.classicStreamUrls)
+        for (other in listOf(
+            YoutubeiContexts.IOS,
+            YoutubeiContexts.ANDROID,
+            YoutubeiContexts.WEB_REMIX,
+            YoutubeiContexts.ANDROID_MUSIC,
+        )) {
+            assertFalse("${other.clientName} must not need a visitor id", other.needsVisitorId)
+            assertFalse("${other.clientName} must not claim classic URLs", other.classicStreamUrls)
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // The visitor-id gate (0.10.1): VISIONOS player requests carry
+    // X-Goog-Visitor-Id, cached; one refresh + retry on LOGIN_REQUIRED
+    // ------------------------------------------------------------------
+
+    /** A transport that serves visitor ids V1, V2, … in fetch order and routes player answers per context. */
+    private class VisitorTransport(
+        private val visionOsPlayer: (visitorHeader: String?) -> HttpResponse,
+        private val iosPlayer: HttpResponse,
+    ) : HttpTransport {
+        var visitorFetches = 0
+            private set
+        val playerVisitorHeaders = mutableListOf<String?>()
+
+        override fun post(url: String, headers: Map<String, String>, body: String): HttpResponse {
+            if (url.contains("visitor_id")) {
+                visitorFetches++
+                return HttpResponse(
+                    200,
+                    """{"responseContext":{"visitorData":"V$visitorFetches"}}""",
+                )
+            }
+            return when {
+                body.contains("\"clientName\":\"VISIONOS\"") -> {
+                    playerVisitorHeaders += headers["X-Goog-Visitor-Id"]
+                    visionOsPlayer(headers["X-Goog-Visitor-Id"])
+                }
+                body.contains("\"clientName\":\"IOS\"") -> iosPlayer
+                else -> HttpResponse(500, "{}")
+            }
+        }
+    }
+
+    @Test
+    fun visionOsPlayerRequestCarriesTheVisitorIdHeaderAndCachesIt() {
+        val transport = VisitorTransport(
+            visionOsPlayer = { ok("player_visionos.json") },
+            iosPlayer = ok("player_ios.json"),
+        )
+        val client = YoutubeiClient(transport)
+        val info = client.streamInfo("J7p4bzqLvCw", YoutubeiContexts.VISIONOS)
+        assertEquals(143824, info.bitrate)
+        assertEquals(listOf("V1"), transport.playerVisitorHeaders)
+        assertEquals(1, transport.visitorFetches)
+        // A second resolve reuses the cached id — no second fetch.
+        client.streamInfo("J7p4bzqLvCw", YoutubeiContexts.VISIONOS)
+        assertEquals(1, transport.visitorFetches)
+        assertEquals(listOf("V1", "V1"), transport.playerVisitorHeaders)
+    }
+
+    @Test
+    fun visionOsLoginRefusalRefreshesTheVisitorIdOnceAndRetries() {
+        val transport = VisitorTransport(
+            visionOsPlayer = { visitor ->
+                if (visitor == "V2") {
+                    ok("player_visionos.json")
+                } else {
+                    ok("derived_player_login_required.json")
+                }
+            },
+            iosPlayer = ok("player_ios.json"),
+        )
+        val info = YoutubeiClient(transport)
+            .streamInfo("J7p4bzqLvCw", YoutubeiContexts.VISIONOS)
+        assertEquals(143824, info.bitrate)
+        // Exactly one refresh: V1 refused, V2 fetched, V2 served.
+        assertEquals(2, transport.visitorFetches)
+        assertEquals(listOf("V1", "V2"), transport.playerVisitorHeaders)
+    }
+
+    @Test
+    fun visionOsSecondLoginRefusalPropagatesAndTheCascadeMovesOn() {
+        val transport = VisitorTransport(
+            visionOsPlayer = { ok("derived_player_login_required.json") },
+            iosPlayer = ok("player_ios.json"),
+        )
+        val resolved = PlaybackResolver(YoutubeiClient(transport)).resolve("dQw4w9WgXcQ", null)
+        assertEquals(
+            listOf(
+                RoadAttempt("anonymous", "PlayerRefused:VISIONOS"),
+                RoadAttempt("anonymous", "served:IOS"),
+            ),
+            resolved.attempts
+        )
+        // The refresh budget is exactly one per resolve — the
+        // cascade, not an inner loop, owns further attempts.
+        assertEquals(2, transport.visitorFetches)
+        assertEquals(listOf("V1", "V2"), transport.playerVisitorHeaders)
     }
 
     // ------------------------------------------------------------------
@@ -319,13 +450,15 @@ class PlaybackResolverTest {
     @Test
     fun runtimeExceptionOnFirstAnonymousContextStillCascades() {
         // A non-taxonomy escape from a client call must not abort
-        // the remaining roads (0.8.7 sweep 1): iOS blows up with a
-        // raw RuntimeException, ANDROID still serves.
+        // the remaining roads (0.8.7 sweep 1): VISIONOS blows up with a
+        // raw RuntimeException, IOS still serves.
         val transport = RoutingTransport { _, _, body ->
             val b = body ?: ""
             when {
-                b.contains("\"clientName\":\"IOS\"") ->
+                b.contains("\"clientName\":\"VISIONOS\"") ->
                     throw IllegalStateException("boom MARKER")
+                b.contains("\"clientName\":\"IOS\"") ->
+                    ok("player_ios.json")
                 b.contains("\"clientName\":\"ANDROID\"") ->
                     ok("derived_player_android.json")
                 else -> HttpResponse(500, "{}")
