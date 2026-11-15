@@ -140,6 +140,9 @@ class R55SweepContractTest {
             // query build (SpotifyImport), and the matcher's
             // first-artist read (TrackMatcher, core).
             "app:dev/cyberdogs/offleash/data/Stores.kt" to 1,
+            // 0.10.1 (2026-11-15): the contents-page parser's
+            // first-error read in SpotifyEmbed.kt.
+            "core:dev/cyberdogs/offleash/core/spotify/SpotifyEmbed.kt" to 1,
             "app:dev/cyberdogs/offleash/data/SpotifyImport.kt" to 1,
             "core:dev/cyberdogs/offleash/core/spotify/TrackMatcher.kt" to 1,
             "app:dev/cyberdogs/offleash/ui/components/Common.kt" to 1,
