@@ -37,6 +37,11 @@ class PlaybackResolverOAuthTest {
                 b.contains("\"clientName\":\"ANDROID_MUSIC\"") -> androidMusic
                 b.contains("\"clientName\":\"ANDROID\"") -> android
                 b.contains("\"clientName\":\"IOS\"") -> ios
+                // VISIONOS leads the anonymous road since 0.10.1;
+                // these tests exercise the IOS leg behind it, so
+                // the fake refuses it (the cascade's VISIONOS
+                // behavior is pinned in PlaybackResolverTest).
+                b.contains("\"clientName\":\"VISIONOS\"") -> ok("player_unplayable.json")
                 else -> HttpResponse(500, "{}")
             }
         }
@@ -72,12 +77,15 @@ class PlaybackResolverOAuthTest {
             .resolve("derivedVideoId", auth = null, bearerToken = bearer)
         assertEquals("anonymous", resolved.servedByRoad)
         // The token attempt stays on the record, ahead of the
-        // anonymous attempt that served.
-        assertEquals(2, resolved.attempts.size)
+        // anonymous attempts (VISIONOS refused by the fake, then
+        // IOS served).
+        assertEquals(3, resolved.attempts.size)
         assertEquals("account", resolved.attempts[0].road)
         assertTrue(resolved.attempts[0].outcome.contains("ANDROID_MUSIC"))
         assertEquals("anonymous", resolved.attempts[1].road)
-        assertEquals("served:IOS", resolved.attempts[1].outcome)
+        assertEquals("PlayerRefused:VISIONOS", resolved.attempts[1].outcome)
+        assertEquals("anonymous", resolved.attempts[2].road)
+        assertEquals("served:IOS", resolved.attempts[2].outcome)
     }
 
     @Test
@@ -90,7 +98,8 @@ class PlaybackResolverOAuthTest {
         val resolved = PlaybackResolver(client)
             .resolve("derivedVideoId", auth = null, bearerToken = null)
         assertEquals("anonymous", resolved.servedByRoad)
-        assertEquals(1, resolved.attempts.size)
-        assertEquals("served:IOS", resolved.attempts[0].outcome)
+        assertEquals(2, resolved.attempts.size)
+        assertEquals("PlayerRefused:VISIONOS", resolved.attempts[0].outcome)
+        assertEquals("served:IOS", resolved.attempts[1].outcome)
     }
 }
