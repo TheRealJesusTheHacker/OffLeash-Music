@@ -159,9 +159,8 @@ fun SpotifyImportScreen(
                 )
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    text = "Big playlists: Spotify only shows the first 100 songs " +
-                        "of a playlist on its public page, so an import covers " +
-                        "the first 100.",
+                    text = "Playlists of any size import whole — OffLeash reads " +
+                        "every song Spotify lists publicly, not just the first page.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -224,13 +223,20 @@ fun SpotifyImportScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    if (report.hitEmbedCeiling) {
+                    if (!report.listingComplete) {
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            text = "Spotify's public page only shows the first 100 " +
-                                "songs of a playlist, so this import covers the " +
-                                "first 100 — the playlist may have more that " +
-                                "Spotify doesn't show publicly.",
+                            text = if (report.playlistTotal != null) {
+                                "Spotify lists ${report.playlistTotal} songs in " +
+                                    "this playlist, but only ${report.tracksRead} " +
+                                    "could be read this time — the rest weren't " +
+                                    "imported. Trying again usually gets them."
+                            } else {
+                                "Spotify's public page only shows the first 100 " +
+                                    "songs of a playlist, and the full list " +
+                                    "couldn't be loaded this time — this import " +
+                                    "covers the first 100."
+                            },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
