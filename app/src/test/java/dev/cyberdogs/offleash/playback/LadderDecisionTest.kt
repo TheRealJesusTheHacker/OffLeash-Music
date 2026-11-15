@@ -50,7 +50,9 @@ class LadderDecisionTest {
     // -- Context rotation ---------------------------------------------------
 
     @Test
-    fun rotationStartingFromIosIsIosAndroidIos() {
+    fun rotationStartingFromIosIsIosAndroidVisionOs() {
+        // The road is [VISIONOS, IOS, ANDROID] since 0.10.1; the
+        // rotation walks it in order from wherever it starts.
         val road = YoutubeiContexts.ANONYMOUS_ROAD
         assertEquals(
             YoutubeiContexts.IOS,
@@ -61,24 +63,24 @@ class LadderDecisionTest {
             ladderContextFor(1, road, YoutubeiContexts.IOS),
         )
         assertEquals(
-            YoutubeiContexts.IOS,
+            YoutubeiContexts.VISIONOS,
             ladderContextFor(2, road, YoutubeiContexts.IOS),
         )
     }
 
     @Test
-    fun rotationStartingFromAndroidIsAndroidIosAndroid() {
+    fun rotationStartingFromAndroidIsAndroidVisionOsIos() {
         val road = YoutubeiContexts.ANONYMOUS_ROAD
         assertEquals(
             YoutubeiContexts.ANDROID,
             ladderContextFor(0, road, YoutubeiContexts.ANDROID),
         )
         assertEquals(
-            YoutubeiContexts.IOS,
+            YoutubeiContexts.VISIONOS,
             ladderContextFor(1, road, YoutubeiContexts.ANDROID),
         )
         assertEquals(
-            YoutubeiContexts.ANDROID,
+            YoutubeiContexts.IOS,
             ladderContextFor(2, road, YoutubeiContexts.ANDROID),
         )
     }
@@ -86,9 +88,9 @@ class LadderDecisionTest {
     @Test
     fun rotationWrapsAndUnknownStartFallsBackToRoadHead() {
         val road = YoutubeiContexts.ANONYMOUS_ROAD
-        // Attempt index 3 wraps back to the second context from iOS.
+        // Attempt index 3 wraps the three-context road back to iOS.
         assertEquals(
-            YoutubeiContexts.ANDROID,
+            YoutubeiContexts.IOS,
             ladderContextFor(3, road, YoutubeiContexts.IOS),
         )
         // A start context outside the road starts at the road's head.
