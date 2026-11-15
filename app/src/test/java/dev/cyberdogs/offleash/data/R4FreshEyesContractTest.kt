@@ -117,11 +117,12 @@ class R4FreshEyesContractTest {
         assertTrue(
             "About renders the package versionName — the ship must " +
                 "label itself with its own release name " +
-                "(base \"0.10.0\" + the hunt flavor's \"-hunt1\" suffix = " +
-                "the shipped 0.10.0-hunt1; the pin was re-based from " +
-                "0.9.0 at the 0.10.0 Spotify-import ship, owner " +
-                "order 2026-11-15)",
-            gradle.contains("versionName = \"0.10.0\""),
+                "(base \"0.10.1\" + the hunt flavor's \"-hunt1\" suffix = " +
+                "the shipped 0.10.1-hunt1; the pin was re-based from " +
+                "0.10.0 at the 0.10.1 fix ship — the owner's " +
+                "32-second-playback and 100-song-cap reports, " +
+                "2026-11-15)",
+            gradle.contains("versionName = \"0.10.1\""),
         )
         assertFalse(
             "the pre-release version name must not survive into the ship build",
