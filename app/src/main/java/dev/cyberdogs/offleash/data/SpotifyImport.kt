@@ -13,8 +13,10 @@ import kotlinx.coroutines.withContext
 /**
  * The Spotify playlist import engine (0.10.0).
  *
- * Reads a public playlist's embed listing (anonymous — no
- * account, no sign-in, no token anywhere in this feature), finds
+ * Reads a public playlist's listing (anonymous — no account,
+ * no sign-in; the only token involved is the embed runtime's
+ * own anonymous one, fetched per import by the core reader and
+ * never stored), finds
  * each song on YouTube Music through the app's existing search,
  * keeps only confident matches ([TrackMatcher]), and lands them
  * in a local playlist named after the Spotify one. Playback is
@@ -24,9 +26,10 @@ import kotlinx.coroutines.withContext
  * Honesty rules, matching the rest of the app:
  *  - a song with no confident match is reported by name in
  *    [Report.unmatched], never silently replaced by a guess;
- *  - a listing that hit Spotify's public ceiling says so
- *    ([Report.hitEmbedCeiling]) instead of presenting the first
- *    100 songs as the whole playlist;
+ *  - a listing that could not be read whole says so
+ *    ([Report.listingComplete], with [Report.playlistTotal] when
+ *    Spotify reported one) instead of presenting a partial read
+ *    as the whole playlist;
  *  - re-importing lands through [LocalPlaylistStore.importTracks],
  *    so "already had N" is the store's own count.
  *
@@ -56,8 +59,14 @@ class SpotifyImporter(
         val playlistName: String,
         /** Songs the public listing carried. */
         val tracksRead: Int,
-        /** True when the listing stopped at Spotify's public ceiling. */
-        val hitEmbedCeiling: Boolean,
+        /**
+         * The playlist's full item count as Spotify reports it,
+         * or null when only the embed page answered (it carries
+         * no total).
+         */
+        val playlistTotal: Int?,
+        /** True when the listing provably covered the whole playlist. */
+        val listingComplete: Boolean,
         /** Songs newly added to the local playlist. */
         val importedCount: Int,
         /** Matched songs the local playlist already contained. */
@@ -101,7 +110,8 @@ class SpotifyImporter(
                 playlistId = landing.playlist.id,
                 playlistName = listing.name,
                 tracksRead = listing.tracks.size,
-                hitEmbedCeiling = listing.hitEmbedCeiling,
+                playlistTotal = listing.totalCount,
+                listingComplete = listing.complete,
                 importedCount = landing.addedCount,
                 alreadyHadCount = landing.alreadyHadCount,
                 unmatched = unmatched,
