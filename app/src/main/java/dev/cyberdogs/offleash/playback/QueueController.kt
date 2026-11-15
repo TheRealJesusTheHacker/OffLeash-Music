@@ -190,12 +190,16 @@ fun windowProbeVerdict(windowIndex: Int, windowCount: Int, probeStatus: Int?): W
  * A resolved stream plus the Range window its loads must use: the
  * window the ladder probe won for it, or
  * [RangeInterceptor.STREAM_RANGE_WINDOW_BYTES] when the stream was
- * not probed (account road, or probing unwired). This is the
+ * not probed (account road, or probing unwired). For a stream
+ * served by a classic-URL context (0.10.1), [windowBytes] is
+ * [RangeInterceptor.UNSHAPED_WINDOW_BYTES] instead — the marker
+ * that the URL's loads must NOT be shaped at all. This is the
  * hand-off type from resolution to the player: [windowBytes]
  * travels with the stream and is recorded into the shared
- * [StreamWindowStore] at the hand-off (see handToPlayer), where the
- * shared stack's RangeInterceptor shapes the player's loads of
- * this exact URL with it.
+ * [StreamWindowStore] at the hand-off (see handToPlayer), where
+ * the shared stack's RangeInterceptor shapes the player's loads of
+ * this exact URL with it (or leaves them unshaped, for the
+ * classic marker).
  */
 data class ResolvedPlayback(
     val info: StreamInfo,
@@ -1854,8 +1858,19 @@ class QueueController(
         resumePlayback: Boolean = true,
     ) {
         if (streamUrl != null && windowBytes != null) {
-            streamWindows?.recordWinner(streamUrl, windowBytes)
-            diagnostics.recordWinningWindow(windowBytes)
+            if (windowBytes == RangeInterceptor.UNSHAPED_WINDOW_BYTES) {
+                // A classic stream URL (0.10.1): recorded UNSHAPED
+                // so the shared stack leaves its fetches alone —
+                // there is no winning window to record.
+                streamWindows?.recordUnshaped(streamUrl)
+                diagnostics.log(
+                    "player",
+                    "classic stream URL — fetches ride unshaped (no window)",
+                )
+            } else {
+                streamWindows?.recordWinner(streamUrl, windowBytes)
+                diagnostics.recordWinningWindow(windowBytes)
+            }
         }
         // Which kind of item the player is about to hold, recorded
         // at the hand-off so onPlayerError classifies the failure
@@ -2203,6 +2218,24 @@ class QueueController(
         val defaultWindow = RangeInterceptor.STREAM_RANGE_WINDOW_BYTES
         if (first.servedByRoad != "anonymous") {
             return ResolvedPlayback(first.info, defaultWindow)
+        }
+        if (servedContextOf(first).classicStreamUrls) {
+            // Classic stream URL (0.10.1): NO ladder. The ladder
+            // exists to find a bounded window a PO-token-gated URL
+            // will answer; a classic URL answers plain fetches in
+            // full, and probing/shaping it would re-impose the
+            // one-window cap that ended tracks at ~32 seconds on
+            // 0.10.0. The UNSHAPED marker travels to the hand-off,
+            // which records the URL unshaped in the shared store
+            // so the player's loads pass untouched.
+            if (recordDiagnostics) {
+                diagnostics.log(
+                    "ladder",
+                    "classic stream URL (${servedContextOf(first).clientName}) — " +
+                        "no window probe; fetches ride unshaped",
+                )
+            }
+            return ResolvedPlayback(first.info, RangeInterceptor.UNSHAPED_WINDOW_BYTES)
         }
         val probe = probeClient
         if (probe == null) {
