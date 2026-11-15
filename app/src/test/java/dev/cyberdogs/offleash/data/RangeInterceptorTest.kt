@@ -279,4 +279,65 @@ class RangeInterceptorTest {
         )
         assertEquals("bytes=100-200", out.header("Range"))
     }
+
+    // -- The classic exception (0.10.1) --------------------------------------
+    //
+    // A URL recorded unshaped was served by a classic-URL context
+    // (VISIONOS): its fetches must pass with the Range header
+    // EXACTLY as the caller sent it. Shaping one would bound the
+    // response to one window, and the player reads a shaped
+    // response's Content-Length as the stream's length — the
+    // "~32 seconds then next song" defect.
+
+    @Test
+    fun unshapedUrlKeepsAnAbsentRangeAbsent() {
+        val url = "https://rr1---sn-example.googlevideo.com/videoplayback?expire=1"
+        val store = StreamWindowStore()
+        store.recordUnshaped(url)
+        val out = runWithStore(
+            Request.Builder().url(url).get().build(),
+            store,
+        )
+        assertNull(out.header("Range"))
+    }
+
+    @Test
+    fun unshapedUrlKeepsAnOpenEndedRangeOpenEnded() {
+        val url = "https://rr1---sn-example.googlevideo.com/videoplayback?expire=1"
+        val store = StreamWindowStore()
+        store.recordUnshaped(url)
+        val out = runWithStore(
+            Request.Builder().url(url).header("Range", "bytes=2000000-").get().build(),
+            store,
+        )
+        assertEquals("bytes=2000000-", out.header("Range"))
+    }
+
+    @Test
+    fun unshapedUrlStillStripsAcceptEncoding() {
+        // The shape contract's encoding strip is orthogonal to
+        // ranges and applies to every stream fetch.
+        val url = "https://rr1---sn-example.googlevideo.com/videoplayback?expire=1"
+        val store = StreamWindowStore()
+        store.recordUnshaped(url)
+        val out = runWithStore(
+            Request.Builder().url(url).header("Accept-Encoding", "identity").get().build(),
+            store,
+        )
+        assertNull(out.header("Accept-Encoding"))
+        assertNull(out.header("Range"))
+    }
+
+    @Test
+    fun unshapedMarkingForOneUrlDoesNotUnshapeAnother() {
+        val store = StreamWindowStore()
+        store.recordUnshaped("https://rr1---sn-example.googlevideo.com/videoplayback?expire=1")
+        val out = runWithStore(
+            Request.Builder()
+                .url("https://rr1---sn-example.googlevideo.com/videoplayback?expire=2")
+                .get().build(),
+            store,
+        )
+        assertEquals("bytes=0-1048575", out.header("Range"))
+    }
 }
