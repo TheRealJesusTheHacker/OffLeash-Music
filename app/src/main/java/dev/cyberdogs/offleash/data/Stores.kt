@@ -184,6 +184,17 @@ private fun storeFileArray(text: String, key: String): kotlinx.serialization.jso
  * persisted on the IO dispatcher. A corrupt file reads as empty — the store
  * never crashes the app over its own data.
  */
+/**
+ * The outcome of one [LocalPlaylistStore.importTracks] landing:
+ * the playlist as it now stands, how many of the offered tracks
+ * were new to it, and how many it already had.
+ */
+data class ImportLanding(
+    val playlist: LocalPlaylist,
+    val addedCount: Int,
+    val alreadyHadCount: Int,
+)
+
 class LocalPlaylistStore(private val file: File) {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -282,6 +293,45 @@ class LocalPlaylistStore(private val file: File) {
                 if (it.id == playlistId) it.copy(tracks = it.tracks + track) else it
             }
         }
+    }
+
+    /**
+     * Land an import (0.10.0, Spotify playlist import): the tracks
+     * go into the playlist named [name] — created on first import,
+     * found by name on every later one — as ONE persisted update,
+     * so a half-imported playlist never reaches disk. A track whose
+     * videoId is already in the playlist (or appears twice in
+     * [tracks] itself) is not added again; the returned
+     * [ImportLanding] counts both halves, because the import
+     * report's "already had N" is computed from exactly this split
+     * and must never be the UI's guess.
+     */
+    suspend fun importTracks(name: String, tracks: List<Track>): ImportLanding {
+        var landing: ImportLanding? = null
+        update { current ->
+            val trimmed = name.trim()
+            val existing = current.firstOrNull { it.name == trimmed }
+            val target = existing ?: LocalPlaylist(
+                id = UUID.randomUUID().toString(),
+                name = trimmed,
+                createdAtEpochMs = System.currentTimeMillis(),
+                tracks = emptyList(),
+            )
+            val present = target.tracks.map { it.videoId }.toMutableSet()
+            val fresh = tracks.filter { present.add(it.videoId) }
+            val updated = target.copy(tracks = target.tracks + fresh)
+            landing = ImportLanding(
+                playlist = updated,
+                addedCount = fresh.size,
+                alreadyHadCount = tracks.size - fresh.size,
+            )
+            if (existing == null) {
+                current + updated
+            } else {
+                current.map { if (it.id == target.id) updated else it }
+            }
+        }
+        return landing!!
     }
 
     suspend fun removeTrack(playlistId: String, videoId: String) {

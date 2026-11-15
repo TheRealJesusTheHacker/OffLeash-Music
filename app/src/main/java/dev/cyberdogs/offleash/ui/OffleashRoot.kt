@@ -81,6 +81,7 @@ import dev.cyberdogs.offleash.ui.home.MoodPlaylistsScreen
 import dev.cyberdogs.offleash.ui.home.MoodsScreen
 import dev.cyberdogs.offleash.ui.library.LibraryScreen
 import dev.cyberdogs.offleash.ui.library.LocalPlaylistScreen
+import dev.cyberdogs.offleash.ui.library.SpotifyImportScreen
 import dev.cyberdogs.offleash.ui.player.PlayerScreen
 import dev.cyberdogs.offleash.ui.search.SearchScreen
 import dev.cyberdogs.offleash.ui.settings.SettingsScreen
@@ -129,6 +130,19 @@ fun OffleashRoot(container: AppContainer) {
             SplashGate.markShown()
             delay(SplashGate.SPLASH_DURATION_MS)
             splashDismissed = true
+        }
+    }
+
+    // Spotify import (0.10.0): a playlist link shared into the app
+    // lands on the container; opening the import screen with it is
+    // a navigation, so it happens here. The deposit is cleared as
+    // it's taken, so a rotation never re-opens the screen.
+    val pendingSpotifyShare by container.pendingSpotifyShare.collectAsState()
+    LaunchedEffect(pendingSpotifyShare) {
+        val shared = pendingSpotifyShare
+        if (shared != null) {
+            container.pendingSpotifyShare.value = null
+            navController.navigate("spotifyImport?link=${Uri.encode(shared)}")
         }
     }
 
@@ -359,6 +373,26 @@ fun OffleashRoot(container: AppContainer) {
                         },
                         onAlbumClick = openAlbum,
                         onArtistClick = openArtist,
+                        onImportClick = { navController.navigate("spotifyImport") },
+                    )
+                }
+                composable(
+                    route = "spotifyImport?link={link}",
+                    arguments = listOf(
+                        navArgument("link") {
+                            type = NavType.StringType
+                            nullable = true
+                            defaultValue = null
+                        },
+                    ),
+                ) { entry ->
+                    SpotifyImportScreen(
+                        container = container,
+                        initialLink = entry.arguments?.getString("link") ?: "",
+                        onOpenPlaylist = { id ->
+                            navController.navigate("localPlaylist/${Uri.encode(id)}")
+                        },
+                        onDone = { navController.popBackStack() },
                     )
                 }
                 composable("about") {

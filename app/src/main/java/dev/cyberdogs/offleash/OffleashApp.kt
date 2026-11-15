@@ -250,6 +250,42 @@ class AppContainer(app: OffleashApp) {
     val localPlaylistStore: LocalPlaylistStore =
         LocalPlaylistStore(File(app.filesDir, "playlists.json"))
 
+    /**
+     * The Spotify playlist import (0.10.0): reads a public
+     * playlist's embed listing through the shared HTTP client,
+     * matches its songs through the Songs-filtered search on the
+     * shared youtubei client, and lands them in
+     * [localPlaylistStore]. No account or credential of any kind
+     * is involved — the reader is an anonymous GET of a public
+     * page, and the absence pins in the test suite hold that line.
+     */
+    val spotifyImporter: dev.cyberdogs.offleash.data.SpotifyImporter =
+        dev.cyberdogs.offleash.data.SpotifyImporter(
+            reader = dev.cyberdogs.offleash.core.spotify.SpotifyPlaylistReader(
+                OkHttpTransport(okHttpClient),
+            ),
+            searchSongs = { query ->
+                client.search(
+                    query,
+                    dev.cyberdogs.offleash.core.api.SearchFilters.SONGS,
+                ).sections.flatMap { section ->
+                    section.items.mapNotNull { item ->
+                        (item as? dev.cyberdogs.offleash.core.model.FeedItem.OfTrack)?.track
+                    }
+                }
+            },
+            store = localPlaylistStore,
+        )
+
+    /**
+     * A playlist link shared into the app (0.10.0): MainActivity
+     * deposits the raw shared text here; the root collects it,
+     * opens the import screen with the link filled in, and clears
+     * it. Holds text only — never a credential.
+     */
+    val pendingSpotifyShare: kotlinx.coroutines.flow.MutableStateFlow<String?> =
+        kotlinx.coroutines.flow.MutableStateFlow(null)
+
     val recentsStore: RecentsStore =
         RecentsStore(File(app.filesDir, "recents.json"))
 

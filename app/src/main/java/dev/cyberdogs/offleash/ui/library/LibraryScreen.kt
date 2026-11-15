@@ -69,6 +69,7 @@ fun LibraryScreen(
     onPlaylistClick: (String) -> Unit,
     onAlbumClick: (String) -> Unit = {},
     onArtistClick: (String) -> Unit = {},
+    onImportClick: () -> Unit = {},
 ) {
     val trackActions = dev.cyberdogs.offleash.ui.components.rememberTrackActions(
         container, onAlbumClick, onArtistClick,
@@ -172,6 +173,34 @@ fun LibraryScreen(
                     Icon(
                         imageVector = Icons.Default.Delete,
                         contentDescription = "Delete ${playlist.name}",
+                    )
+                }
+            }
+        }
+
+        // -- Import from Spotify (0.10.0): a public playlist link
+        // becomes a local playlist; the songs play from YouTube
+        // Music like everything else here. No account involved.
+        item {
+            Spacer(Modifier.height(24.dp))
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .clickable { onImportClick() },
+            ) {
+                Column(Modifier.padding(16.dp)) {
+                    Text(
+                        text = "Import from Spotify",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = "Bring a public Spotify playlist in — its songs " +
+                            "are found on YouTube Music and saved as one of your " +
+                            "playlists. No Spotify account needed.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }

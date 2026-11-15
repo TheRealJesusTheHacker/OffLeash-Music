@@ -20,10 +20,39 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         requestNotificationPermissionIfNeeded()
         val container = (application as OffleashApp).container
+        handleSpotifyShare(intent, container)
         setContent {
             OffleashTheme {
                 OffleashRoot(container)
             }
+        }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val container = (application as OffleashApp).container
+        handleSpotifyShare(intent, container)
+    }
+
+    /**
+     * A playlist shared from the Spotify app (0.10.0): the share
+     * target in the manifest delivers ACTION_SEND text here, on
+     * cold launch and (the activity is singleTop) on new intents
+     * while running. The text is deposited on the container; the
+     * root opens the import screen with it. Text that carries no
+     * playlist link is ignored — the share sheet also offers this
+     * app for unrelated text, and hijacking the screen for it
+     * would be a theft, not a feature.
+     */
+    private fun handleSpotifyShare(
+        intent: android.content.Intent?,
+        container: AppContainer,
+    ) {
+        if (intent?.action != android.content.Intent.ACTION_SEND) return
+        val text = intent.getStringExtra(android.content.Intent.EXTRA_TEXT) ?: return
+        if (dev.cyberdogs.offleash.core.spotify.SpotifyLink.containsPlaylistLink(text)) {
+            container.pendingSpotifyShare.value = text
         }
     }
 
