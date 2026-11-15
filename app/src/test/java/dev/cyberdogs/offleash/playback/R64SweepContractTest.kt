@@ -323,7 +323,10 @@ class R64SweepContractTest {
             // 0.10.0 (2026-11-15): the container's Songs
             // flattening and the embed parser's entry mapping.
             "app:dev/cyberdogs/offleash/OffleashApp.kt" to 1,
-            "core:dev/cyberdogs/offleash/core/spotify/SpotifyEmbed.kt" to 1,
+            // 0.10.1 (2026-11-15): 1 -> 3 on the normalized
+            // view too — the contents parser's item and
+            // artist mapNotNulls are code, not comments.
+            "core:dev/cyberdogs/offleash/core/spotify/SpotifyEmbed.kt" to 3,
             "core:dev/cyberdogs/offleash/core/auth/AuthSession.kt" to 1,
             "core:dev/cyberdogs/offleash/core/parse/JsonNav.kt" to 1,
             "core:dev/cyberdogs/offleash/core/parse/Parsers.kt" to 3,
