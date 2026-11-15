@@ -312,6 +312,12 @@ class R53SweepContractTest {
         // substring remains the one Channel spelling in the tree.
         val expectedChannel: Map<String, Int> = mapOf(
             "app:dev/cyberdogs/offleash/data/AtomicFileWrite.kt" to 1,
+            // 0.10.1 (2026-11-15): the whole-playlist reader's
+            // `completeViaContentsChannel` — the spelling is the
+            // function's name (declaration + call site) in
+            // SpotifyEmbed.kt, an identifier, not a concurrency
+            // Channel; no Channel is declared or used there.
+            "core:dev/cyberdogs/offleash/core/spotify/SpotifyEmbed.kt" to 2,
         )
         val expectedTrySend: Map<String, Int> = mapOf()
         for ((label, sources) in listOf(
