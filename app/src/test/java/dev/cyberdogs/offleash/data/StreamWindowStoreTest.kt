@@ -146,4 +146,44 @@ class StreamWindowStoreTest {
         assertNull(store.windowFor(dead))
         assertEquals(2048L, store.windowFor(current))
     }
+
+    // -- The classic (unshaped) set (0.10.1) ---------------------------------
+
+    @Test
+    fun unshapedMarkingIsPerUrlClearableAndNotAWindow() {
+        val store = StreamWindowStore()
+        assertTrue(!store.isUnshaped(url))
+        store.recordUnshaped(url)
+        assertTrue(store.isUnshaped(url))
+        // An unshaped marking is not a window: windowFor stays null,
+        // so nothing can shape the URL by accident through the
+        // window path.
+        assertNull(store.windowFor(url))
+        // A winner recorded for another URL does not unshape this one
+        // or shape it; the two records are independent.
+        val other = "https://rr2---sn-example.googlevideo.com/videoplayback?expire=2"
+        store.recordWinner(other, 2048L)
+        assertTrue(!store.isUnshaped(other))
+        assertTrue(store.isUnshaped(url))
+        // clear() forgets both records for the URL.
+        store.clear(url)
+        assertTrue(!store.isUnshaped(url))
+        store.clear(other)
+        assertNull(store.windowFor(other))
+    }
+
+    @Test
+    fun unshapedSetIsBoundedWithLruEviction() {
+        val store = StreamWindowStore()
+        val urls = (1..StreamWindowStore.MAX_ENTRIES).map { i ->
+            "https://rr$i---sn-example.googlevideo.com/videoplayback?expire=u$i"
+        }
+        urls.forEach { store.recordUnshaped(it) }
+        val fresh = "https://rrZ---sn-example.googlevideo.com/videoplayback?expire=uz"
+        store.recordUnshaped(fresh)
+        assertTrue(store.isUnshaped(fresh))
+        // The least-recently-touched entry aged out; the newest stay.
+        assertTrue(!store.isUnshaped(urls.first()))
+        assertTrue(store.isUnshaped(urls.last()))
+    }
 }
