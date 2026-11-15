@@ -120,7 +120,8 @@ class SpotifyImportJourneyTest {
         assertEquals(0, done.report.alreadyHadCount)
         assertEquals(1, done.report.unmatched.size)
         assertEquals("A Song That Does Not Exist", done.report.unmatched[0].title)
-        assertTrue(!done.report.hitEmbedCeiling)
+        assertTrue(done.report.listingComplete)
+        assertEquals(null, done.report.playlistTotal)
 
         await("imported playlist visible") { store.playlists.value.size == 1 }
         val playlist = store.playlists.value.single()
