@@ -226,7 +226,11 @@ class R54SweepContractTest {
             // let-block (the extracted link check).
             "app:dev/cyberdogs/offleash/ui/library/SpotifyImportScreen.kt" to 1,
             "app:dev/cyberdogs/offleash/ui/search/SearchScreen.kt" to 1,
-            "core:dev/cyberdogs/offleash/core/api/YoutubeiClient.kt" to 10,
+            // 0.10.1 (2026-11-15): 10 -> 12 — the visitor-id
+            // source's two let-blocks (the app-supplied provider
+            // read and the cached-id read) in streamInfo's
+            // visitor-gated path.
+            "core:dev/cyberdogs/offleash/core/api/YoutubeiClient.kt" to 12,
             "core:dev/cyberdogs/offleash/core/api/YoutubeiContexts.kt" to 5,
             "core:dev/cyberdogs/offleash/core/auth/AuthSession.kt" to 4,
             "core:dev/cyberdogs/offleash/core/auth/SessionCookies.kt" to 3,
