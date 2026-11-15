@@ -28,6 +28,21 @@ data class YoutubeiContext(
     val osName: String? = null,
     val osVersion: String? = null,
     val androidSdkVersion: Int? = null,
+    /**
+     * This context's player requests are refused LOGIN_REQUIRED
+     * unless they carry an anonymous visitor id (the
+     * `X-Goog-Visitor-Id` header). The client supplies one from
+     * its visitor-data source when this is set (0.10.1).
+     */
+    val needsVisitorId: Boolean = false,
+    /**
+     * The stream URLs this context serves are classic googlevideo
+     * URLs: they answer plain GETs (200, full body) and open-ended
+     * ranges (206 to EOF), so the app's bounded-window fetch
+     * shaping must NOT be applied to them (0.10.1 — see the
+     * VISIONOS context doc for the measured evidence).
+     */
+    val classicStreamUrls: Boolean = false,
 ) {
     /** The `context` object embedded in every youtubei request body. */
     /**
@@ -166,10 +181,62 @@ object YoutubeiContexts {
     )
 
     /**
+     * The visionOS client (the Apple Vision Pro's YouTube app).
+     * First on the anonymous road since 0.10.1, on measured
+     * evidence (live probes, 2026-11-15):
+     *
+     *  - With an anonymous visitor id on the player request
+     *    ([needsVisitorId]) it answers playability OK with direct
+     *    stream URLs; without one it refuses LOGIN_REQUIRED
+     *    ("Sign in to confirm you're not a bot"). The visitor id
+     *    the existing `visitor_id` endpoint serves satisfies the
+     *    gate — no cookies, no account.
+     *  - Its stream URLs are CLASSIC googlevideo URLs
+     *    ([classicStreamUrls]): a plain GET returns 200 with the
+     *    full body, open-ended ranges return 206 to EOF, and
+     *    bounded windows serve at any offset. Full-track
+     *    downloads through this context's URLs completed
+     *    byte-exact across a 12-track battery.
+     *  - The iOS and Android contexts' URLs no longer behave
+     *    that way in current YouTube: their GVS URLs are
+     *    PO-token-gated (the ecosystem's policy tables list the
+     *    iOS client's GVS PO token as REQUIRED), and without a
+     *    token the server refuses unbounded fetches (403) and
+     *    serves only bounded windows up to roughly the first
+     *    megabyte before refusing the rest — the server half of
+     *    the 0.10.0 device defect ("songs stop at ~32 seconds":
+     *    the app half was the player believing the first shaped
+     *    window was the whole stream). Those contexts stay on
+     *    the road as fallbacks — a track visionOS refuses can
+     *    still be served by them, degraded exactly as 0.10.0
+     *    behaved everywhere.
+     *
+     * Client shape mirrors the public visionOS client record
+     * (version 1.02, RealityDevice17,1); it rides the iOS
+     * family's API key, the pairing the ecosystem's clients use.
+     * "Made for kids" videos are not served by this client —
+     * the cascade covers those via the fallbacks.
+     */
+    val VISIONOS = YoutubeiContext(
+        clientName = "VISIONOS",
+        clientVersion = "1.02",
+        apiKey = "AIzaSyB-63vPrdThhKuerbB2N_l7Kwwcxj6yUAc",
+        host = "www.youtube.com",
+        userAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 15_7_3) " +
+            "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15",
+        deviceMake = "Apple",
+        deviceModel = "RealityDevice17,1",
+        osName = "visionOS",
+        osVersion = "26.5.23O471",
+        needsVisitorId = true,
+        classicStreamUrls = true,
+    )
+
+    /**
      * The anonymous playback road, in order: contexts are tried one by
      * one at resolution level and the first that serves wins.
      */
-    val ANONYMOUS_ROAD: List<YoutubeiContext> = listOf(IOS, ANDROID)
+    val ANONYMOUS_ROAD: List<YoutubeiContext> = listOf(VISIONOS, IOS, ANDROID)
 }
 
 /**
