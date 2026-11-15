@@ -8,6 +8,8 @@ import dev.cyberdogs.offleash.core.error.ContextRejected
 import dev.cyberdogs.offleash.core.error.NetworkFailure
 import dev.cyberdogs.offleash.core.error.OffleashException
 import dev.cyberdogs.offleash.core.error.ParseFailure
+import dev.cyberdogs.offleash.core.error.PlayerRefused
+import dev.cyberdogs.offleash.core.error.isAuthRefusal
 import dev.cyberdogs.offleash.core.model.AccountIdentity
 import dev.cyberdogs.offleash.core.model.AlbumPage
 import dev.cyberdogs.offleash.core.model.ArtistPage
@@ -243,8 +245,82 @@ class YoutubeiClient(
             put("contentCheckOk", true)
             put("racyCheckOk", true)
         }
-        val raw = postRaw("player", context, body)
-        return StreamResolver.resolve(raw, quality)
+        if (!context.needsVisitorId) {
+            val raw = postRaw("player", context, body)
+            return StreamResolver.resolve(raw, quality)
+        }
+        // Visitor-gated contexts (VISIONOS, 0.10.1): the player
+        // request must carry an anonymous visitor id as the
+        // X-Goog-Visitor-Id header or the context refuses
+        // LOGIN_REQUIRED. The id is anonymous material from
+        // [fetchVisitorData] (or the app-supplied provider),
+        // cached on this client. A login refusal with a cached
+        // id earns exactly one refresh + retry — a stale id must
+        // not silently demote every track to the fallback
+        // contexts — and a second refusal propagates as the
+        // refusal it is, so the resolver's cascade moves on.
+        var visitorData = anonymousVisitorData()
+        var refreshed = false
+        while (true) {
+            val headers = if (visitorData != null) {
+                mapOf("X-Goog-Visitor-Id" to visitorData)
+            } else {
+                emptyMap()
+            }
+            try {
+                val raw = postRaw("player", context, body, null, headers)
+                return StreamResolver.resolve(raw, quality)
+            } catch (e: PlayerRefused) {
+                if (!refreshed && e.isAuthRefusal()) {
+                    refreshed = true
+                    visitorData = refreshAnonymousVisitorData()
+                    continue
+                }
+                throw e
+            }
+        }
+    }
+
+    /** Lock for [cachedAnonymousVisitorData]; fetches are idempotent, this only avoids duplicate work. */
+    private val visitorCacheLock = Any()
+
+    /** The cached anonymous visitor id for visitor-gated contexts; null until first fetched. */
+    @Volatile
+    private var cachedAnonymousVisitorData: String? = null
+
+    /**
+     * The anonymous visitor id for a visitor-gated player
+     * request: the app-supplied [visitorDataProvider] first (it
+     * owns its own caching), then this client's cache, then a
+     * fresh [fetchVisitorData]. Null when no source can produce
+     * one — the request then goes out without the header and
+     * the context's refusal drives the cascade, honestly.
+     */
+    private fun anonymousVisitorData(): String? {
+        visitorDataProvider?.let { provider ->
+            val supplied = try {
+                provider()
+            } catch (t: Throwable) {
+                null
+            }
+            if (!supplied.isNullOrBlank()) return supplied
+        }
+        cachedAnonymousVisitorData?.let { return it }
+        return refreshAnonymousVisitorData()
+    }
+
+    /** Fetch a fresh anonymous visitor id and cache it (a failed fetch caches nothing). */
+    private fun refreshAnonymousVisitorData(): String? {
+        val fresh = try {
+            fetchVisitorData()
+        } catch (t: Throwable) {
+            null
+        }
+        if (!fresh.isNullOrBlank()) {
+            synchronized(visitorCacheLock) { cachedAnonymousVisitorData = fresh }
+            return fresh
+        }
+        return null
     }
 
     /**
@@ -1466,13 +1542,17 @@ class YoutubeiClient(
         context: YoutubeiContext,
         body: JsonObject,
         auth: AuthSession? = null,
+        extraHeaders: Map<String, String> = emptyMap(),
     ): String {
-        val headers = if (auth == null) {
+        val baseHeaders = if (auth == null) {
             context.headers()
         } else {
             // Auth headers merge OVER the context headers.
             context.headers() + auth.headers(nowEpochSeconds())
         }
+        // Extra headers (the visitor id a visitor-gated context's
+        // player request carries, 0.10.1) merge over both.
+        val headers = if (extraHeaders.isEmpty()) baseHeaders else baseHeaders + extraHeaders
         val effectiveBody = bodyWithVisitorData(body, auth)
         val response = try {
             transport.post(context.endpointUrl(path), headers, effectiveBody.toString())
