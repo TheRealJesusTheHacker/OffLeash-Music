@@ -6,21 +6,33 @@ import org.junit.Test
 import java.io.File
 
 /**
- * The Spotify import contract (0.10.0), pinned in the census
- * style of the account-free contract:
+ * The Spotify import contract (0.10.0; amended 0.10.1), pinned in
+ * the census style of the account-free contract:
  *
  *  - ABSENCE: this feature is link-based and account-free by the
  *    owner's order. No Spotify login surface, no OAuth/PKCE
- *    machinery, no client id, no token storage may exist in the
- *    import feature's own files — and the manifest may not grow
- *    an auth redirect route for it. (The dormant `:core` auth
- *    engine from the pre-0.9.0 era is out of scope here exactly
- *    as the account-free contract scopes it: unreachable and
- *    unreferenced by this feature.)
+ *    machinery, no client id, no refresh token, and no token
+ *    STORAGE may exist in the import feature's own files — and
+ *    the manifest may not grow an auth redirect route for it.
+ *    (The dormant `:core` auth engine from the pre-0.9.0 era is
+ *    out of scope here exactly as the account-free contract
+ *    scopes it: unreachable and unreferenced by this feature.)
+ *  - THE 0.10.1 AMENDMENT, stated plainly: whole-playlist import
+ *    (the owner's order) reads past the embed page's 100-song
+ *    cap through the same anonymous partner channel the embed
+ *    player itself uses, and that channel requires the embed
+ *    runtime's ANONYMOUS access token. That token is not a user
+ *    credential: it names no user, is minted by Spotify for
+ *    embed visitors, expires within the hour, is fetched per
+ *    import, and is never stored. The 0.10.0 blanket ban on the
+ *    words for it is therefore replaced by scoped pins: the
+ *    token's ONLY source is the embed token endpoint, the login
+ *    machinery stays banned absolutely, and no storage shape
+ *    may appear in the reader.
  *  - PRESENCE: the three entry points and the honest-report
  *    copy the feature promises are wired, not decorative — the
- *    Library card, the share target, and the report's ceiling
- *    and unmatched lines all exist in the shipped sources.
+ *    Library card, the share target, and the report's partial-
+ *    read and unmatched lines all exist in the shipped sources.
  */
 class SpotifyImportContractTest {
 
@@ -50,9 +62,7 @@ class SpotifyImportContractTest {
             "pkce",
             "client_id",
             "clientid",
-            "accesstoken",
             "refreshtoken",
-            "bearer",
         )
         for (path in featureFiles) {
             val text = read(path).lowercase()
@@ -65,9 +75,32 @@ class SpotifyImportContractTest {
     }
 
     @Test
-    fun theFeatureReadsOnlyThePublicEmbed() {
+    fun theOnlyTokenIsTheEmbedsAnonymousOneAndItIsNeverStored() {
+        val reader = read("core/src/main/kotlin/dev/cyberdogs/offleash/core/spotify/SpotifyEmbed.kt")
+        // Its one source: the embed runtime's anonymous-token endpoint.
+        assertTrue(reader.contains("open.spotify.com/embed/api/token"))
+        // No storage shape may appear in the reader: the token
+        // lives in a local val for one import and nowhere else.
+        for (shape in listOf("SharedPreferences", "putString", "java.io.File", "writeText")) {
+            assertFalse("the reader must not store the token ($shape)", reader.contains(shape))
+        }
+        // The authenticated Web API host stays banned in the
+        // whole feature (the partner host is a different string
+        // and a different, anonymous channel).
+        for (path in featureFiles) {
+            assertFalse(
+                "$path must not touch the authenticated Web API",
+                read(path).contains("api.spotify.com"),
+            )
+        }
+    }
+
+    @Test
+    fun theFeatureReadsThePublicEmbedAndItsOwnAnonymousChannel() {
         val link = read("core/src/main/kotlin/dev/cyberdogs/offleash/core/spotify/SpotifyLink.kt")
         assertTrue(link.contains("open.spotify.com/embed/playlist/"))
+        val reader = read("core/src/main/kotlin/dev/cyberdogs/offleash/core/spotify/SpotifyEmbed.kt")
+        assertTrue(reader.contains("api-partner.spotify.com"))
         val engine = read("app/src/main/java/dev/cyberdogs/offleash/data/SpotifyImport.kt")
         assertFalse(engine.contains("api.spotify.com"))
     }
@@ -107,9 +140,9 @@ class SpotifyImportContractTest {
     }
 
     @Test
-    fun versionIs0100() {
+    fun versionIs0101() {
         val gradle = read("app/build.gradle.kts")
-        assertTrue(gradle.contains("versionCode = 27"))
-        assertTrue(gradle.contains("versionName = \"0.10.0\""))
+        assertTrue(gradle.contains("versionCode = 28"))
+        assertTrue(gradle.contains("versionName = \"0.10.1\""))
     }
 }
