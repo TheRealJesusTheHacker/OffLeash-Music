@@ -15,8 +15,9 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 
 /**
- * Picks the playable stream out of an iOS-context player response
- * (SPEC §4). Playback URLs are used exactly as returned: there is no
+ * Picks the playable stream out of a player response (SPEC §4;
+ * the serving context is the caller's choice — the anonymous
+ * road's, since 0.10.1). Playback URLs are used exactly as returned: there is no
  * cipher/signature deciphering anywhere in this codebase — a response
  * whose formats are all ciphered yields [NoPlayableStream], honestly.
  *
