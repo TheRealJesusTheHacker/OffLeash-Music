@@ -363,8 +363,11 @@ class R56SweepContractTest {
             "core:dev/cyberdogs/offleash/core/parse/JsonNav.kt" to 1,
             "core:dev/cyberdogs/offleash/core/parse/Parsers.kt" to 9,
             // 0.10.0 (2026-11-15): the embed parser's two
-            // value filters on plain values.
-            "core:dev/cyberdogs/offleash/core/spotify/SpotifyEmbed.kt" to 2,
+            // value filters on plain values. 0.10.1: 2 -> 5 —
+            // the contents parser's three more of the same
+            // kind (track title, artist name, the anonymous
+            // token read).
+            "core:dev/cyberdogs/offleash/core/spotify/SpotifyEmbed.kt" to 5,
         )
         val expectedUse: Map<String, Int> = mapOf(
             "app:dev/cyberdogs/offleash/data/AtomicFileWrite.kt" to 2,
