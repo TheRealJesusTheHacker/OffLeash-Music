@@ -86,4 +86,63 @@ class PlayerFetchShapeContractTest {
             probeBody.contains(".header("),
         )
     }
+
+    // -- The classic exception (0.10.1) --------------------------------------
+    //
+    // A stream served by a classic-URL context (VISIONOS) must
+    // never enter the window ladder and must be recorded unshaped
+    // at the hand-off: shaping its fetches bounds the response to
+    // one window, whose Content-Length the player then believes
+    // is the whole stream — the "~32 seconds then next song"
+    // defect. These pins keep the two halves of that wiring from
+    // quietly drifting apart.
+
+    @Test
+    fun ladderSkipsProbingForClassicServedStreams() {
+        val source = locateSource(
+            "src/main/java/dev/cyberdogs/offleash/playback/QueueController.kt",
+        ).readText()
+        assertTrue(
+            "runLadderIfNeeded must exist in QueueController",
+            source.contains("private suspend fun runLadderIfNeeded"),
+        )
+        val ladderBody = source
+            .substringAfter("private suspend fun runLadderIfNeeded")
+            .substringBefore("private suspend fun probeUrl")
+        assertTrue(
+            "the ladder must branch on the serving context's classicStreamUrls",
+            ladderBody.contains("classicStreamUrls"),
+        )
+        assertTrue(
+            "the classic branch must hand back the UNSHAPED marker",
+            ladderBody.contains("RangeInterceptor.UNSHAPED_WINDOW_BYTES"),
+        )
+        assertTrue(
+            "the classic branch must run BEFORE the probe ladder proper",
+            ladderBody.indexOf("classicStreamUrls") <
+                ladderBody.indexOf("LADDER_MAX_PAIRS"),
+        )
+    }
+
+    @Test
+    fun handOffRecordsClassicStreamsUnshaped() {
+        val source = locateSource(
+            "src/main/java/dev/cyberdogs/offleash/playback/QueueController.kt",
+        ).readText()
+        assertTrue(
+            "handToPlayer must exist in QueueController",
+            source.contains("private fun handToPlayer"),
+        )
+        val handOffBody = source
+            .substringAfter("private fun handToPlayer")
+            .substringBefore("private fun setResolving")
+        assertTrue(
+            "the hand-off must record classic streams via recordUnshaped",
+            handOffBody.contains("recordUnshaped"),
+        )
+        assertTrue(
+            "the hand-off must key that on the UNSHAPED marker",
+            handOffBody.contains("UNSHAPED_WINDOW_BYTES"),
+        )
+    }
 }
