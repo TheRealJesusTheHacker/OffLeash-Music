@@ -147,7 +147,10 @@ class R57SweepContractTest {
             // flattening for the importer, and the embed
             // parser's track-entry mapping.
             "app:dev/cyberdogs/offleash/OffleashApp.kt" to 1,
-            "core:dev/cyberdogs/offleash/core/spotify/SpotifyEmbed.kt" to 1,
+            // 0.10.1 (2026-11-15): 1 -> 3 — the contents
+            // parser's item and artist mappings join the
+            // embed parser's entry mapping, same kind.
+            "core:dev/cyberdogs/offleash/core/spotify/SpotifyEmbed.kt" to 3,
             "core:dev/cyberdogs/offleash/core/auth/AuthSession.kt" to 1,
             "core:dev/cyberdogs/offleash/core/parse/JsonNav.kt" to 1,
             "core:dev/cyberdogs/offleash/core/parse/Parsers.kt" to 3,
