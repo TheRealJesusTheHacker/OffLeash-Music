@@ -63,6 +63,21 @@ class StreamWindowStore {
         ): Boolean = size > MAX_ENTRIES
     }
 
+    // The classic-URL set (0.10.1): stream URLs served by a
+    // context whose URLs answer plain and open-ended fetches
+    // (YoutubeiContexts.VISIONOS — see its measured-evidence
+    // doc). Fetches of these URLs must NOT be window-shaped:
+    // shaping one would re-impose the exact defect 0.10.1 fixes
+    // (the player believing the first shaped window is the whole
+    // stream). Same bound and LRU discipline as [windows]; a
+    // playing stream keeps touching [isUnshaped] through the
+    // interceptor, so its entry stays warm the same way.
+    private val unshaped = object : LinkedHashMap<String, Boolean>(16, 0.75f, true) {
+        override fun removeEldestEntry(
+            eldest: MutableMap.MutableEntry<String, Boolean>,
+        ): Boolean = size > MAX_ENTRIES
+    }
+
     /** Record [windowBytes] as the window to shape fetches of [url] with. */
     fun recordWinner(url: String, windowBytes: Long) {
         // A non-positive window is not a window: recording one would
@@ -76,9 +91,18 @@ class StreamWindowStore {
     /** The recorded window for [url], or null when none was recorded. */
     fun windowFor(url: String): Long? = synchronized(windows) { windows[url] }
 
-    /** Forget [url]'s window (its next fetch rides the default). */
+    /** Mark [url] as a classic stream URL whose fetches pass unshaped. */
+    fun recordUnshaped(url: String) {
+        synchronized(unshaped) { unshaped[url] = true }
+    }
+
+    /** True when [url] was recorded as a classic (unshaped) stream URL. */
+    fun isUnshaped(url: String): Boolean = synchronized(unshaped) { unshaped[url] == true }
+
+    /** Forget [url]'s window and classic marking (its next fetch rides the default). */
     fun clear(url: String) {
         synchronized(windows) { windows.remove(url) }
+        synchronized(unshaped) { unshaped.remove(url) }
     }
 
     companion object {
@@ -120,6 +144,18 @@ class StreamWindowStore {
  * windows (`bytes=0-2047`, `bytes=0-0`) while the fixed 1 MiB window
  * kept being refused on the owner's phone.
  *
+ * THE CLASSIC EXCEPTION (0.10.1): the refusal pattern above is a
+ * property of the iOS/Android contexts' PO-token-gated URLs, not
+ * of googlevideo itself. URLs served by a classic-URL context
+ * (VISIONOS) answer plain GETs with the full body and open-ended
+ * ranges to EOF — and shaping them is actively harmful: a shaped
+ * response's Content-Length is the WINDOW size, and the player
+ * (Media3's length resolution prefers Content-Length over
+ * Content-Range) then believes the stream is one window long and
+ * ends the track there — the "~32 seconds then next song" defect
+ * the owner reported on 0.10.0. URLs recorded unshaped in the
+ * store therefore pass with their Range header untouched.
+ *
  * The shape contract (2026-10-24 hunt): a googlevideo GET leaves
  * this stack with a bounded Range, NO Accept-Encoding header, and
  * whatever User-Agent the caller set — and the stream callers (the
@@ -153,20 +189,33 @@ class RangeInterceptor(
             host = original.url.host,
         )
         val request = if (isGoogleVideoGet) {
-            val windowBytes = windowStore?.windowFor(original.url.toString())
-                ?: STREAM_RANGE_WINDOW_BYTES
-            val normalized = normalizedRangeHeader(
-                method = original.method,
-                host = original.url.host,
-                existingRange = original.header("Range"),
-                windowBytes = windowBytes,
-            )
-            original.newBuilder()
-                .removeHeader("Accept-Encoding")
-                .apply {
-                    if (normalized != null) header("Range", normalized)
-                }
-                .build()
+            if (windowStore?.isUnshaped(original.url.toString()) == true) {
+                // A classic stream URL (0.10.1): the Range header
+                // passes EXACTLY as the caller sent it — no
+                // window is imposed, so the response describes
+                // the real stream (full Content-Length, or a 206
+                // to EOF) instead of one window of it. The
+                // Accept-Encoding strip still applies: it is part
+                // of the shape contract for every stream fetch.
+                original.newBuilder()
+                    .removeHeader("Accept-Encoding")
+                    .build()
+            } else {
+                val windowBytes = windowStore?.windowFor(original.url.toString())
+                    ?: STREAM_RANGE_WINDOW_BYTES
+                val normalized = normalizedRangeHeader(
+                    method = original.method,
+                    host = original.url.host,
+                    existingRange = original.header("Range"),
+                    windowBytes = windowBytes,
+                )
+                original.newBuilder()
+                    .removeHeader("Accept-Encoding")
+                    .apply {
+                        if (normalized != null) header("Range", normalized)
+                    }
+                    .build()
+            }
         } else {
             original
         }
@@ -186,6 +235,17 @@ class RangeInterceptor(
     }
 
     companion object {
+        /**
+         * The "no window" marker (0.10.1): QueueController carries
+         * this in place of a winning window for a stream served by
+         * a classic-URL context, and hands it to
+         * [StreamWindowStore.recordUnshaped] instead of
+         * recordWinner. Negative by construction — a window is a
+         * byte count, and recordWinner already refuses
+         * non-positive values, so the two can never be confused.
+         */
+        const val UNSHAPED_WINDOW_BYTES: Long = -1L
+
         /**
          * Default bounded window size for normalized stream ranges:
          * 1 MiB — also the FIRST (largest) rung of
