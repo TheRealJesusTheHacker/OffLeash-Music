@@ -99,7 +99,13 @@ class R51SweepContractTest {
         // drops to its two local writes; Home drops its two
         // feedNote writes; Stores gains the LikedTrackStore's
         // three. Module total 109 to 81.
+        // Re-based 0.10.0 (2026-11-15): the Spotify share
+        // deposit adds exactly two writes of this shape —
+        // MainActivity deposits the shared link into
+        // pendingSpotifyShare, OffleashRoot clears it as it
+        // navigates. Module total 81 to 83.
         val expectedTotals: Map<String, Int> = mapOf(
+            "dev/cyberdogs/offleash/MainActivity.kt" to 1,
             "dev/cyberdogs/offleash/OffleashApp.kt" to 1,
             "dev/cyberdogs/offleash/data/AppPreferences.kt" to 8,
             "dev/cyberdogs/offleash/data/DownloadStore.kt" to 1,
@@ -108,6 +114,7 @@ class R51SweepContractTest {
             "dev/cyberdogs/offleash/data/Stores.kt" to 9,
             "dev/cyberdogs/offleash/playback/PlaybackDiagnostics.kt" to 1,
             "dev/cyberdogs/offleash/playback/QueueController.kt" to 21,
+            "dev/cyberdogs/offleash/ui/OffleashRoot.kt" to 1,
             "dev/cyberdogs/offleash/ui/detail/DetailScreens.kt" to 13,
             "dev/cyberdogs/offleash/ui/home/ChartsScreen.kt" to 2,
             "dev/cyberdogs/offleash/ui/home/HomeScreen.kt" to 3,

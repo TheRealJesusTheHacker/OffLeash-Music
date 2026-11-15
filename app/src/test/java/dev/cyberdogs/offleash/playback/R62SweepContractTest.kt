@@ -66,7 +66,12 @@ class R62SweepContractTest {
         // flow is gone (3 to 2), and Stores gains the on-device
         // LikedTrackStore flow (2 to 3). Total 42 to 34.
         val expected: Map<String, Int> = mapOf(
-            "dev/cyberdogs/offleash/OffleashApp.kt" to 1,
+            // Re-based 0.10.0 (2026-11-15): the container's
+            // pendingSpotifyShare deposit names the class three
+            // times in this file (the shipped _showPlayerRequests
+            // constructor, the deposit's type annotation, its
+            // constructor) — 1 to 3, total 34 to 36.
+            "dev/cyberdogs/offleash/OffleashApp.kt" to 3,
             "dev/cyberdogs/offleash/data/AppPreferences.kt" to 4,
             "dev/cyberdogs/offleash/data/DownloadStore.kt" to 1,
             "dev/cyberdogs/offleash/data/LikeController.kt" to 2,
@@ -105,7 +110,7 @@ class R62SweepContractTest {
             )
         }
         assertEquals(
-            "the module must hold exactly its 34 shipped " +
+            "the module must hold exactly its 36 shipped " +
                 "MutableStateFlow namings (round 61's census, " +
                 "+1 at 0.8.2 for Home's feedNote flow, +1 at 0.8.6 " +
                 "for the own-key wizard's state flow, +1 net at " +
@@ -113,8 +118,10 @@ class R62SweepContractTest {
                 "and the native sign-in added two — the held " +
                 "browser launch and the attempt-durability flag; " +
                 "-8 net at 0.9.0: the sign-in product's flows " +
-                "deleted with it, the LikedTrackStore flow added)",
-            34,
+                "deleted with it, the LikedTrackStore flow added; " +
+                "+2 at 0.10.0: the pendingSpotifyShare deposit's " +
+                "type annotation and constructor)",
+            36,
             total,
         )
     }

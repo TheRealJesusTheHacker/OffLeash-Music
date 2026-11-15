@@ -83,8 +83,8 @@ class SpotifyImporter(
             SpotifyEmbedResult.NotPublic -> return@withContext Outcome.NotPublic
             is SpotifyEmbedResult.Unreadable -> return@withContext Outcome.Unreadable(result.detail)
         }
-        val matched = ArrayList<Track>(listing.tracks.size)
-        val unmatched = ArrayList<SpotifyTrackEntry>()
+        val matched = mutableListOf<Track>()
+        val unmatched = mutableListOf<SpotifyTrackEntry>()
         listing.tracks.forEachIndexed { index, entry ->
             currentCoroutineContext().ensureActive()
             val best = TrackMatcher.bestMatch(entry, searchSongs(searchQuery(entry)))

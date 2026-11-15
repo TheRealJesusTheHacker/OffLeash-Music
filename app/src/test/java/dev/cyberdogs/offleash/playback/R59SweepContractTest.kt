@@ -515,6 +515,9 @@ class R59SweepContractTest {
                 "app/src/main/java/dev/cyberdogs/offleash/data/ParityPreferences.kt",
                 "app/src/main/java/dev/cyberdogs/offleash/data/RangeInterceptor.kt",
                 "app/src/main/java/dev/cyberdogs/offleash/data/SecretBox.kt",
+                // 0.10.0 (2026-11-15): the Spotify import's
+                // five production files join the shipped tree.
+                "app/src/main/java/dev/cyberdogs/offleash/data/SpotifyImport.kt",
                 "app/src/main/java/dev/cyberdogs/offleash/data/Stores.kt",
                 "app/src/main/java/dev/cyberdogs/offleash/playback/BatteryOptimization.kt",
                 "app/src/main/java/dev/cyberdogs/offleash/playback/HalloweenSplash.kt",
@@ -545,6 +548,7 @@ class R59SweepContractTest {
                 "app/src/main/java/dev/cyberdogs/offleash/ui/home/HomeScreen.kt",
                 "app/src/main/java/dev/cyberdogs/offleash/ui/home/MoodsScreen.kt",
                 "app/src/main/java/dev/cyberdogs/offleash/ui/library/LibraryScreen.kt",
+                "app/src/main/java/dev/cyberdogs/offleash/ui/library/SpotifyImportScreen.kt",
                 "app/src/main/java/dev/cyberdogs/offleash/ui/player/PlayerArtwork.kt",
                 "app/src/main/java/dev/cyberdogs/offleash/ui/player/PlayerScreen.kt",
                 "app/src/main/java/dev/cyberdogs/offleash/ui/player/PlayerScrubber.kt",
@@ -582,6 +586,9 @@ class R59SweepContractTest {
                 "core/src/main/kotlin/dev/cyberdogs/offleash/core/playback/PlaybackResolver.kt",
                 "core/src/main/kotlin/dev/cyberdogs/offleash/core/playback/QualityPreference.kt",
                 "core/src/main/kotlin/dev/cyberdogs/offleash/core/playback/StreamResolver.kt",
+                "core/src/main/kotlin/dev/cyberdogs/offleash/core/spotify/SpotifyEmbed.kt",
+                "core/src/main/kotlin/dev/cyberdogs/offleash/core/spotify/SpotifyLink.kt",
+                "core/src/main/kotlin/dev/cyberdogs/offleash/core/spotify/TrackMatcher.kt",
         )
     }
 }

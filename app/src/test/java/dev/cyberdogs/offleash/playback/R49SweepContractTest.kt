@@ -354,6 +354,12 @@ class R49SweepContractTest {
             "dev/cyberdogs/offleash/data/ParityPreferences.kt",
             "dev/cyberdogs/offleash/data/RangeInterceptor.kt",
             "dev/cyberdogs/offleash/data/SecretBox.kt",
+            // 0.10.0 census event (2026-11-15): the Spotify
+            // import adds data/SpotifyImport.kt and
+            // ui/library/SpotifyImportScreen.kt; both hold zero
+            // `_state`/`_uiState` writes, like every other file
+            // outside the enumerated ViewModels.
+            "dev/cyberdogs/offleash/data/SpotifyImport.kt",
             "dev/cyberdogs/offleash/data/Stores.kt",
             "dev/cyberdogs/offleash/playback/BatteryOptimization.kt",
             "dev/cyberdogs/offleash/playback/HalloweenSplash.kt",
@@ -384,6 +390,7 @@ class R49SweepContractTest {
             "dev/cyberdogs/offleash/ui/home/HomeScreen.kt",
             "dev/cyberdogs/offleash/ui/home/MoodsScreen.kt",
             "dev/cyberdogs/offleash/ui/library/LibraryScreen.kt",
+            "dev/cyberdogs/offleash/ui/library/SpotifyImportScreen.kt",
             "dev/cyberdogs/offleash/ui/player/PlayerArtwork.kt",
             "dev/cyberdogs/offleash/ui/player/PlayerScreen.kt",
             "dev/cyberdogs/offleash/ui/player/PlayerScrubber.kt",

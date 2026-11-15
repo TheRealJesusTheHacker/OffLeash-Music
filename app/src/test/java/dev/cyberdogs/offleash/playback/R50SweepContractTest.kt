@@ -116,7 +116,13 @@ class R50SweepContractTest {
             "dev/cyberdogs/offleash/ui/search/SearchScreen.kt" to mapOf("_hasMore" to 3, "_loadMoreError" to 3, "_state" to 4),
         )
         val expectedDeclarations: Map<String, Int> = mapOf(
-            "dev/cyberdogs/offleash/OffleashApp.kt" to 1,
+            // Re-based 0.10.0 (2026-11-15): the container gains
+            // pendingSpotifyShare (the shared-link deposit) — its
+            // fully-qualified declaration spells MutableStateFlow
+            // three times in this file (the shipped
+            // _showPlayerRequests constructor, the deposit's type
+            // annotation, and its constructor).
+            "dev/cyberdogs/offleash/OffleashApp.kt" to 3,
             "dev/cyberdogs/offleash/data/AppPreferences.kt" to 4,
             "dev/cyberdogs/offleash/data/DownloadStore.kt" to 1,
             "dev/cyberdogs/offleash/data/LikeController.kt" to 2,

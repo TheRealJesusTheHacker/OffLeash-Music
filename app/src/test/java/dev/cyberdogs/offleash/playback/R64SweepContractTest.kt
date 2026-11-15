@@ -193,6 +193,9 @@ class R64SweepContractTest {
             "dev/cyberdogs/offleash/ui/search/SearchScreen.kt" to mapOf("_hasMore" to 3, "_loadMoreError" to 3, "_state" to 4),
         )
         val expectedTotals: Map<String, Int> = mapOf(
+            // Re-based 0.10.0 (2026-11-15): the Spotify share
+            // deposit's two writes — grand total 81 to 83.
+            "dev/cyberdogs/offleash/MainActivity.kt" to 1,
             "dev/cyberdogs/offleash/OffleashApp.kt" to 1,
             "dev/cyberdogs/offleash/data/AppPreferences.kt" to 8,
             "dev/cyberdogs/offleash/data/DownloadStore.kt" to 1,
@@ -201,6 +204,7 @@ class R64SweepContractTest {
             "dev/cyberdogs/offleash/data/Stores.kt" to 9,
             "dev/cyberdogs/offleash/playback/PlaybackDiagnostics.kt" to 1,
             "dev/cyberdogs/offleash/playback/QueueController.kt" to 21,
+            "dev/cyberdogs/offleash/ui/OffleashRoot.kt" to 1,
             "dev/cyberdogs/offleash/ui/detail/DetailScreens.kt" to 13,
             "dev/cyberdogs/offleash/ui/home/ChartsScreen.kt" to 2,
             "dev/cyberdogs/offleash/ui/home/HomeScreen.kt" to 3,
@@ -208,7 +212,10 @@ class R64SweepContractTest {
             "dev/cyberdogs/offleash/ui/search/SearchScreen.kt" to 10,
         )
         val expectedDeclarations: Map<String, Int> = mapOf(
-            "dev/cyberdogs/offleash/OffleashApp.kt" to 1,
+            // Re-based 0.10.0 (2026-11-15): pendingSpotifyShare
+            // names the class three times in the container —
+            // 1 to 3, grand namings 34 to 36.
+            "dev/cyberdogs/offleash/OffleashApp.kt" to 3,
             "dev/cyberdogs/offleash/data/AppPreferences.kt" to 4,
             "dev/cyberdogs/offleash/data/DownloadStore.kt" to 1,
             "dev/cyberdogs/offleash/data/LikeController.kt" to 2,
@@ -271,8 +278,8 @@ class R64SweepContractTest {
                 rawNames,
             )
         }
-        assertEquals(81, grandTotal)
-        assertEquals(34, grandBirths)
+        assertEquals(83, grandTotal)
+        assertEquals(36, grandBirths)
     }
 
     // -- F3–F8: the remainder families on the normalized view ------------
@@ -313,6 +320,10 @@ class R64SweepContractTest {
         val expectedMapNotNull: Map<String, Int> = mapOf(
             "app:dev/cyberdogs/offleash/data/DownloadStore.kt" to 2,
             "app:dev/cyberdogs/offleash/data/Stores.kt" to 4,
+            // 0.10.0 (2026-11-15): the container's Songs
+            // flattening and the embed parser's entry mapping.
+            "app:dev/cyberdogs/offleash/OffleashApp.kt" to 1,
+            "core:dev/cyberdogs/offleash/core/spotify/SpotifyEmbed.kt" to 1,
             "core:dev/cyberdogs/offleash/core/auth/AuthSession.kt" to 1,
             "core:dev/cyberdogs/offleash/core/parse/JsonNav.kt" to 1,
             "core:dev/cyberdogs/offleash/core/parse/Parsers.kt" to 3,
@@ -321,6 +332,9 @@ class R64SweepContractTest {
             "app:dev/cyberdogs/offleash/data/DownloadStore.kt" to 1,
             "app:dev/cyberdogs/offleash/data/Stores.kt" to 5,
             "app:dev/cyberdogs/offleash/ui/components/Common.kt" to 1,
+            // 0.10.0 (2026-11-15): the importer's blank-entry
+            // collection filter.
+            "app:dev/cyberdogs/offleash/data/SpotifyImport.kt" to 1,
         )
         val expectedDropWhile: Map<String, Int> = mapOf(
             "core:dev/cyberdogs/offleash/core/api/YoutubeiClient.kt" to 1,
@@ -360,6 +374,9 @@ class R64SweepContractTest {
             "app:dev/cyberdogs/offleash/ui/player/PlayerScrubber.kt" to 1,
             "app:dev/cyberdogs/offleash/data/OkHttpTransport.kt" to 1,
             "app:dev/cyberdogs/offleash/ui/library/LibraryScreen.kt" to 1,
+            // 0.10.0 (2026-11-15): the import screen's paste
+            // field `value =` named argument.
+            "app:dev/cyberdogs/offleash/ui/library/SpotifyImportScreen.kt" to 1,
             "app:dev/cyberdogs/offleash/ui/player/PlayerScreen.kt" to 1,
             "app:dev/cyberdogs/offleash/ui/search/SearchScreen.kt" to 1,
             "core:dev/cyberdogs/offleash/core/auth/GoogleNativeAuth.kt" to 1,
@@ -385,6 +402,9 @@ class R64SweepContractTest {
             "dev/cyberdogs/offleash/ui/home/HomeScreen.kt" to 3,
             "dev/cyberdogs/offleash/ui/home/MoodsScreen.kt" to 3,
             "dev/cyberdogs/offleash/ui/library/LibraryScreen.kt" to 6,
+            // 0.10.0 (2026-11-15): the import screen's
+            // onOpenPlaylist parameter.
+            "dev/cyberdogs/offleash/ui/library/SpotifyImportScreen.kt" to 1,
             "dev/cyberdogs/offleash/ui/player/PlayerScreen.kt" to 4,
             "dev/cyberdogs/offleash/ui/search/SearchScreen.kt" to 3,
         )

@@ -142,6 +142,10 @@ class R63SweepContractTest {
             "dev/cyberdogs/offleash/ui/search/SearchScreen.kt" to mapOf("_hasMore" to 3, "_loadMoreError" to 3, "_state" to 4),
         )
         val expectedTotals: Map<String, Int> = mapOf(
+            // Re-based 0.10.0 (2026-11-15): the Spotify share
+            // deposit's two writes (MainActivity deposits,
+            // OffleashRoot clears) — grand total 81 to 83.
+            "dev/cyberdogs/offleash/MainActivity.kt" to 1,
             "dev/cyberdogs/offleash/OffleashApp.kt" to 1,
             "dev/cyberdogs/offleash/data/AppPreferences.kt" to 8,
             "dev/cyberdogs/offleash/data/DownloadStore.kt" to 1,
@@ -150,6 +154,7 @@ class R63SweepContractTest {
             "dev/cyberdogs/offleash/data/Stores.kt" to 9,
             "dev/cyberdogs/offleash/playback/PlaybackDiagnostics.kt" to 1,
             "dev/cyberdogs/offleash/playback/QueueController.kt" to 21,
+            "dev/cyberdogs/offleash/ui/OffleashRoot.kt" to 1,
             "dev/cyberdogs/offleash/ui/detail/DetailScreens.kt" to 13,
             "dev/cyberdogs/offleash/ui/home/ChartsScreen.kt" to 2,
             "dev/cyberdogs/offleash/ui/home/HomeScreen.kt" to 3,
@@ -157,7 +162,11 @@ class R63SweepContractTest {
             "dev/cyberdogs/offleash/ui/search/SearchScreen.kt" to 10,
         )
         val expectedDeclarations: Map<String, Int> = mapOf(
-            "dev/cyberdogs/offleash/OffleashApp.kt" to 1,
+            // Re-based 0.10.0 (2026-11-15): the container's
+            // pendingSpotifyShare names the class three times
+            // (annotation + constructor beside the shipped
+            // _showPlayerRequests) — 1 to 3, total 34 to 36.
+            "dev/cyberdogs/offleash/OffleashApp.kt" to 3,
             "dev/cyberdogs/offleash/data/AppPreferences.kt" to 4,
             "dev/cyberdogs/offleash/data/DownloadStore.kt" to 1,
             "dev/cyberdogs/offleash/data/LikeController.kt" to 2,
@@ -237,21 +246,21 @@ class R63SweepContractTest {
         }
         assertEquals(
             "the module's shipped StateFlow write total on " +
-                "the normalized view is 81, as on raw text " +
+                "the normalized view is 83, as on raw text " +
                 "(112 through 0.8.2; -5 at 0.8.3's legacy-road " +
                 "removal, +4 at 0.8.6's own-client build, +10 " +
                 "net at 0.8.8, -40 net at 0.9.0's account-free " +
-                "removal)",
-            81,
+                "removal, +2 at 0.10.0's share deposit)",
+            83,
             grandTotal,
         )
         assertEquals(
             "the module's shipped MutableStateFlow namings " +
-                "on the normalized view total 34 (42 through " +
-                "0.8.8; the raw census reads 35 at 0.9.0 — one " +
-                "naming lives in a comment in the new tree and " +
-                "is stripped with it here)",
-            34,
+                "on the normalized view total 36 (42 through " +
+                "0.8.8; 34 at 0.9.0; +2 at 0.10.0 for the " +
+                "pendingSpotifyShare deposit's annotation and " +
+                "constructor namings)",
+            36,
             grandBirths,
         )
     }
@@ -308,7 +317,12 @@ class R63SweepContractTest {
             "app:dev/cyberdogs/offleash/data/DownloadManager.kt" to 2,
             "app:dev/cyberdogs/offleash/data/DownloadStore.kt" to 6,
             "app:dev/cyberdogs/offleash/data/Downloads.kt" to 1,
-            "app:dev/cyberdogs/offleash/data/Stores.kt" to 8,
+            // Re-based 0.10.0 (2026-11-15): Stores' import
+            // landing maps (8 to 10); the core spotify files
+            // map their entries (Embed 1, Matcher 2).
+            "app:dev/cyberdogs/offleash/data/Stores.kt" to 10,
+            "core:dev/cyberdogs/offleash/core/spotify/SpotifyEmbed.kt" to 1,
+            "core:dev/cyberdogs/offleash/core/spotify/TrackMatcher.kt" to 2,
             "app:dev/cyberdogs/offleash/playback/QueueController.kt" to 0,
             "app:dev/cyberdogs/offleash/ui/components/Common.kt" to 1,
             "app:dev/cyberdogs/offleash/ui/library/LibraryScreen.kt" to 1,
@@ -323,6 +337,11 @@ class R63SweepContractTest {
             "app:dev/cyberdogs/offleash/data/DownloadManager.kt" to 2,
             "app:dev/cyberdogs/offleash/data/DownloadStore.kt" to 1,
             "app:dev/cyberdogs/offleash/data/Downloads.kt" to 1,
+            // 0.10.0 (2026-11-15): collection filters —
+            // Stores' import dedupe, the spotify files'.
+            "app:dev/cyberdogs/offleash/data/Stores.kt" to 1,
+            "core:dev/cyberdogs/offleash/core/spotify/SpotifyEmbed.kt" to 1,
+            "core:dev/cyberdogs/offleash/core/spotify/TrackMatcher.kt" to 4,
             "app:dev/cyberdogs/offleash/ui/library/LibraryScreen.kt" to 1,
             "core:dev/cyberdogs/offleash/core/api/YoutubeiClient.kt" to 3,
             "core:dev/cyberdogs/offleash/core/auth/SessionCookies.kt" to 1,
@@ -349,7 +368,9 @@ class R63SweepContractTest {
         val expectedRetry: Map<String, Int> = mapOf(
         )
         val expectedCollect: Map<String, Int> = mapOf(
-            "app:dev/cyberdogs/offleash/ui/OffleashRoot.kt" to 6,
+            // Re-based 0.10.0 (2026-11-15): Root's deposit
+            // collect (6 to 7).
+            "app:dev/cyberdogs/offleash/ui/OffleashRoot.kt" to 7,
             "app:dev/cyberdogs/offleash/ui/about/PlaybackDiagnosticsScreen.kt" to 1,
             "app:dev/cyberdogs/offleash/ui/components/TrackMenu.kt" to 2,
             "app:dev/cyberdogs/offleash/ui/detail/DetailScreens.kt" to 7,

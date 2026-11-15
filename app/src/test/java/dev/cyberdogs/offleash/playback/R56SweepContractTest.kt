@@ -147,7 +147,14 @@ class R56SweepContractTest {
             "app:dev/cyberdogs/offleash/data/DownloadManager.kt" to 2,
             "app:dev/cyberdogs/offleash/data/DownloadStore.kt" to 6,
             "app:dev/cyberdogs/offleash/data/Downloads.kt" to 1,
-            "app:dev/cyberdogs/offleash/data/Stores.kt" to 8,
+            // Re-based 0.10.0 (2026-11-15): Stores' import
+            // landing maps the incoming tracks twice more
+            // (8 to 10); the new core spotify files map their
+            // parsed entries (Embed 1, Matcher 2) — all
+            // collection maps, the family's shipped kind.
+            "app:dev/cyberdogs/offleash/data/Stores.kt" to 10,
+            "core:dev/cyberdogs/offleash/core/spotify/SpotifyEmbed.kt" to 1,
+            "core:dev/cyberdogs/offleash/core/spotify/TrackMatcher.kt" to 2,
             "app:dev/cyberdogs/offleash/playback/QueueController.kt" to 0,
             "app:dev/cyberdogs/offleash/ui/components/Common.kt" to 1,
             "app:dev/cyberdogs/offleash/ui/library/LibraryScreen.kt" to 1,
@@ -162,6 +169,12 @@ class R56SweepContractTest {
             "app:dev/cyberdogs/offleash/data/DownloadManager.kt" to 2,
             "app:dev/cyberdogs/offleash/data/DownloadStore.kt" to 1,
             "app:dev/cyberdogs/offleash/data/Downloads.kt" to 1,
+            // 0.10.0 (2026-11-15): collection filters of the
+            // shipped kind — Stores' import dedupe filter and
+            // the spotify files' candidate/entry filters.
+            "app:dev/cyberdogs/offleash/data/Stores.kt" to 1,
+            "core:dev/cyberdogs/offleash/core/spotify/SpotifyEmbed.kt" to 1,
+            "core:dev/cyberdogs/offleash/core/spotify/TrackMatcher.kt" to 4,
             "app:dev/cyberdogs/offleash/ui/library/LibraryScreen.kt" to 1,
             "core:dev/cyberdogs/offleash/core/api/YoutubeiClient.kt" to 3,
             "core:dev/cyberdogs/offleash/core/auth/SessionCookies.kt" to 1,
@@ -192,7 +205,9 @@ class R56SweepContractTest {
         // 8 to 7, Home 4 to 2 with feedNote, Settings 5 to 4,
         // TrackMenu 3 to 2 with the accountBacked collect).
         val expectedCollect: Map<String, Int> = mapOf(
-            "app:dev/cyberdogs/offleash/ui/OffleashRoot.kt" to 6,
+            // Re-based 0.10.0 (2026-11-15): Root gains one
+            // collect — the pendingSpotifyShare deposit (6 to 7).
+            "app:dev/cyberdogs/offleash/ui/OffleashRoot.kt" to 7,
             "app:dev/cyberdogs/offleash/ui/about/PlaybackDiagnosticsScreen.kt" to 1,
             "app:dev/cyberdogs/offleash/ui/components/TrackMenu.kt" to 2,
             "app:dev/cyberdogs/offleash/ui/detail/DetailScreens.kt" to 7,
@@ -347,6 +362,9 @@ class R56SweepContractTest {
             "core:dev/cyberdogs/offleash/core/error/OffleashException.kt" to 1,
             "core:dev/cyberdogs/offleash/core/parse/JsonNav.kt" to 1,
             "core:dev/cyberdogs/offleash/core/parse/Parsers.kt" to 9,
+            // 0.10.0 (2026-11-15): the embed parser's two
+            // value filters on plain values.
+            "core:dev/cyberdogs/offleash/core/spotify/SpotifyEmbed.kt" to 2,
         )
         val expectedUse: Map<String, Int> = mapOf(
             "app:dev/cyberdogs/offleash/data/AtomicFileWrite.kt" to 2,

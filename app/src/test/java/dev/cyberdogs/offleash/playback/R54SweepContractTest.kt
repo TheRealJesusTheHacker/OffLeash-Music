@@ -200,6 +200,10 @@ class R54SweepContractTest {
             "app:dev/cyberdogs/offleash/ui/player/PlayerScrubber.kt" to 1,
             "app:dev/cyberdogs/offleash/data/OkHttpTransport.kt" to 1,
             "app:dev/cyberdogs/offleash/ui/library/LibraryScreen.kt" to 1,
+            // 0.10.0 (2026-11-15): the import screen's paste
+            // field is the same shipped kind — a `value =`
+            // named argument on a text field.
+            "app:dev/cyberdogs/offleash/ui/library/SpotifyImportScreen.kt" to 1,
             "app:dev/cyberdogs/offleash/ui/player/PlayerScreen.kt" to 1,
             "app:dev/cyberdogs/offleash/ui/search/SearchScreen.kt" to 1,
             "core:dev/cyberdogs/offleash/core/auth/GoogleNativeAuth.kt" to 1,
@@ -218,6 +222,9 @@ class R54SweepContractTest {
             "app:dev/cyberdogs/offleash/ui/components/TrackMenu.kt" to 3,
             "app:dev/cyberdogs/offleash/ui/detail/DetailScreens.kt" to 1,
             "app:dev/cyberdogs/offleash/ui/library/LibraryScreen.kt" to 2,
+            // 0.10.0 (2026-11-15): the import screen's one
+            // let-block (the extracted link check).
+            "app:dev/cyberdogs/offleash/ui/library/SpotifyImportScreen.kt" to 1,
             "app:dev/cyberdogs/offleash/ui/search/SearchScreen.kt" to 1,
             "core:dev/cyberdogs/offleash/core/api/YoutubeiClient.kt" to 10,
             "core:dev/cyberdogs/offleash/core/api/YoutubeiContexts.kt" to 5,

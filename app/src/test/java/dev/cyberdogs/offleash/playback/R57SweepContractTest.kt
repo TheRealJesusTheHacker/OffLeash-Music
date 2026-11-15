@@ -142,6 +142,12 @@ class R57SweepContractTest {
         val expectedMapNotNull: Map<String, Int> = mapOf(
             "app:dev/cyberdogs/offleash/data/DownloadStore.kt" to 2,
             "app:dev/cyberdogs/offleash/data/Stores.kt" to 4,
+            // 0.10.0 (2026-11-15): collection mapNotNulls of
+            // the shipped kind — the container's Songs-section
+            // flattening for the importer, and the embed
+            // parser's track-entry mapping.
+            "app:dev/cyberdogs/offleash/OffleashApp.kt" to 1,
+            "core:dev/cyberdogs/offleash/core/spotify/SpotifyEmbed.kt" to 1,
             "core:dev/cyberdogs/offleash/core/auth/AuthSession.kt" to 1,
             "core:dev/cyberdogs/offleash/core/parse/JsonNav.kt" to 1,
             "core:dev/cyberdogs/offleash/core/parse/Parsers.kt" to 3,
@@ -153,6 +159,9 @@ class R57SweepContractTest {
             "app:dev/cyberdogs/offleash/data/DownloadStore.kt" to 1,
             "app:dev/cyberdogs/offleash/data/Stores.kt" to 5,
             "app:dev/cyberdogs/offleash/ui/components/Common.kt" to 1,
+            // 0.10.0 (2026-11-15): the importer's blank-entry
+            // collection filter.
+            "app:dev/cyberdogs/offleash/data/SpotifyImport.kt" to 1,
         )
         val expectedDropWhile: Map<String, Int> = mapOf(
             "core:dev/cyberdogs/offleash/core/api/YoutubeiClient.kt" to 1,
@@ -275,6 +284,9 @@ class R57SweepContractTest {
                 "container.queueController.queueState" to 2,
                 "container.queueController.playbackState" to 2,
                 "container.queueController.namedError" to 1,
+                // 0.10.0 (2026-11-15): the shared-link deposit
+                // collect that opens the import screen.
+                "container.pendingSpotifyShare" to 1,
                 "container.showPlayerRequests" to 1,
             ),
             "dev/cyberdogs/offleash/ui/about/PlaybackDiagnosticsScreen.kt" to mapOf(

@@ -225,6 +225,9 @@ class R53SweepContractTest {
             "dev/cyberdogs/offleash/ui/home/HomeScreen.kt" to 2,
             "dev/cyberdogs/offleash/ui/home/MoodsScreen.kt" to 2,
             "dev/cyberdogs/offleash/ui/library/LibraryScreen.kt" to 6,
+            // 0.10.0 (2026-11-15): the Spotify import screen's
+            // onOpenPlaylist is the one new id-carrying lambda.
+            "dev/cyberdogs/offleash/ui/library/SpotifyImportScreen.kt" to 1,
             "dev/cyberdogs/offleash/ui/player/PlayerScreen.kt" to 4,
             "dev/cyberdogs/offleash/ui/search/SearchScreen.kt" to 2,
         )

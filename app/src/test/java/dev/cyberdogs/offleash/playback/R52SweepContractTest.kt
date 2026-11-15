@@ -124,6 +124,12 @@ class R52SweepContractTest {
             "dev/cyberdogs/offleash/ui/search/SearchScreen.kt" to mapOf("_hasMore" to 3, "_loadMoreError" to 3, "_state" to 4),
         )
         val expectedTotals: Map<String, Int> = mapOf(
+            // Re-based 0.10.0 (2026-11-15): the Spotify share
+            // deposit adds one write in MainActivity (deposit)
+            // and one in OffleashRoot (clear on navigate) —
+            // both on pendingSpotifyShare, which carries no
+            // underscore-prefixed property entry above.
+            "dev/cyberdogs/offleash/MainActivity.kt" to 1,
             "dev/cyberdogs/offleash/OffleashApp.kt" to 1,
             "dev/cyberdogs/offleash/data/AppPreferences.kt" to 8,
             "dev/cyberdogs/offleash/data/DownloadStore.kt" to 1,
@@ -132,6 +138,7 @@ class R52SweepContractTest {
             "dev/cyberdogs/offleash/data/Stores.kt" to 9,
             "dev/cyberdogs/offleash/playback/PlaybackDiagnostics.kt" to 1,
             "dev/cyberdogs/offleash/playback/QueueController.kt" to 21,
+            "dev/cyberdogs/offleash/ui/OffleashRoot.kt" to 1,
             "dev/cyberdogs/offleash/ui/detail/DetailScreens.kt" to 13,
             "dev/cyberdogs/offleash/ui/home/ChartsScreen.kt" to 2,
             "dev/cyberdogs/offleash/ui/home/HomeScreen.kt" to 3,
@@ -199,13 +206,14 @@ class R52SweepContractTest {
         }
         assertEquals(
             "the module's true shipped StateFlow write total, " +
-                "plain and compound together, is 81 (112 " +
+                "plain and compound together, is 83 (112 " +
                 "through 0.8.2; 0.8.3's legacy-road removal " +
                 "is -5, 0.8.6's own-client build is +4, " +
-                "0.8.8's native sign-in is +10 net, and 0.9.0's " +
-                "account-free removal is -40 net — see the " +
+                "0.8.8's native sign-in is +10 net, 0.9.0's " +
+                "account-free removal is -40 net, and 0.10.0's " +
+                "Spotify share deposit is +2 — see the " +
                 "per-file note above)",
-            81,
+            83,
             grandCombined,
         )
     }
@@ -278,6 +286,7 @@ class R52SweepContractTest {
             "dev/cyberdogs/offleash/ui/home/HomeScreen.kt" to 3,
             "dev/cyberdogs/offleash/ui/home/MoodsScreen.kt" to 3,
             "dev/cyberdogs/offleash/ui/library/LibraryScreen.kt" to 6,
+            "dev/cyberdogs/offleash/ui/library/SpotifyImportScreen.kt" to 1,
             "dev/cyberdogs/offleash/ui/player/PlayerScreen.kt" to 4,
             "dev/cyberdogs/offleash/ui/search/SearchScreen.kt" to 3,
         )
@@ -317,7 +326,7 @@ class R52SweepContractTest {
                     "album slot with no invocation text at the " +
                     "crossing (proven green this round). Every " +
                     "such parameter in the module is one of " +
-                    "these 39 shipped declarations (38 through 0.8.8; 0.9.0: the playlist picker's create lambda joins in Common, Library's remote-playlist lambda leaves)",
+                    "these 40 shipped declarations (38 through 0.8.8; 0.9.0: the playlist picker's create lambda joins in Common, Library's remote-playlist lambda leaves; 0.10.0: the Spotify import screen's onOpenPlaylist joins)",
                 expectedNavLambdaType[path] ?: 0,
                 navLambdaType.findAll(text).count(),
             )

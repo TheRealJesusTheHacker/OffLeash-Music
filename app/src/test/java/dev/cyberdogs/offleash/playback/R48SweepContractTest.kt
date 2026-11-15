@@ -300,6 +300,11 @@ class R48SweepContractTest {
                         "                    )\n" +
                         "                }\n"),
         )
+        // Re-based 0.10.0 (2026-11-15): the Library registration
+        // gains the onImportClick handoff to the new Spotify
+        // import route, and the import route's own registration
+        // is pinned below — the route table binds every
+        // destination, the new one included.
         assertEquals(
             "the route registration must stand verbatim (destination + argument handoffs)",
             1,
@@ -311,6 +316,30 @@ class R48SweepContractTest {
                         "                        },\n" +
                         "                        onAlbumClick = openAlbum,\n" +
                         "                        onArtistClick = openArtist,\n" +
+                        "                        onImportClick = { navController.navigate(\"spotifyImport\") },\n" +
+                        "                    )\n" +
+                        "                }\n"),
+        )
+        assertEquals(
+            "the route registration must stand verbatim (destination + argument handoffs)",
+            1,
+            occurrences(root, "                composable(\n" +
+                        "                    route = \"spotifyImport?link={link}\",\n" +
+                        "                    arguments = listOf(\n" +
+                        "                        navArgument(\"link\") {\n" +
+                        "                            type = NavType.StringType\n" +
+                        "                            nullable = true\n" +
+                        "                            defaultValue = null\n" +
+                        "                        },\n" +
+                        "                    ),\n" +
+                        "                ) { entry ->\n" +
+                        "                    SpotifyImportScreen(\n" +
+                        "                        container = container,\n" +
+                        "                        initialLink = entry.arguments?.getString(\"link\") ?: \"\",\n" +
+                        "                        onOpenPlaylist = { id ->\n" +
+                        "                            navController.navigate(\"localPlaylist/\${Uri.encode(id)}\")\n" +
+                        "                        },\n" +
+                        "                        onDone = { navController.popBackStack() },\n" +
                         "                    )\n" +
                         "                }\n"),
         )

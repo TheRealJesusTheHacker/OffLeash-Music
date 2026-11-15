@@ -134,6 +134,14 @@ class R55SweepContractTest {
         // Common gains one (the playlist picker's row lookup).
         val expectedFirstOrNull: Map<String, Int> = mapOf(
             "app:dev/cyberdogs/offleash/data/DownloadStore.kt" to 5,
+            // 0.10.0 (2026-11-15): three new collection reads
+            // of the same shipped kind — the import landing's
+            // find-by-name (Stores), the importer's first-artist
+            // query build (SpotifyImport), and the matcher's
+            // first-artist read (TrackMatcher, core).
+            "app:dev/cyberdogs/offleash/data/Stores.kt" to 1,
+            "app:dev/cyberdogs/offleash/data/SpotifyImport.kt" to 1,
+            "core:dev/cyberdogs/offleash/core/spotify/TrackMatcher.kt" to 1,
             "app:dev/cyberdogs/offleash/ui/components/Common.kt" to 1,
             "app:dev/cyberdogs/offleash/playback/PlaybackDiagnostics.kt" to 1,
             "app:dev/cyberdogs/offleash/playback/QueueController.kt" to 2,
