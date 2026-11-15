@@ -469,12 +469,18 @@ zipStorePath=wrapper/dists""".trim(),
         )
         assertEquals(
             ".github/workflows/release.yml's SHA-256 is " +
-                "pinned (5,271 bytes) — the release route " +
+                "pinned (5,422 bytes) — the release route " +
                 "carries the expected signer digest and " +
                 "the asset-attach step; it shares the " +
                 "gate's test step and is pinned for the " +
-                "same reason",
-            "8596a4d640e7e9fc2e789a2bc71f7897298d69b83f198797064bfa5a804bdfbd",
+                "same reason. Re-pinned 2026-11-15 for " +
+                "the signer adoption only: G3 was lost " +
+                "to an Actions cache eviction and the " +
+                "owner adopted the replacement signer, " +
+                "so the expected digest and the header " +
+                "comment changed; the fail-closed gate " +
+                "logic is untouched (docs/AUDITS.md)",
+            "560d1a6e97f8f5b2bb8682647f76e5ea46e8cb422d090f485985b992cdc23072",
             sha256(repoFile(".github/workflows/release.yml")),
         )
         assertEquals(

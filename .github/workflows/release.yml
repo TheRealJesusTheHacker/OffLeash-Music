@@ -13,10 +13,13 @@ name: OffLeash — Release
 # attached to the GitHub release for the tag together with a
 # SHA256SUMS.txt.
 #
-# Signer gate: the APK must carry the project's established G3 CI debug
-# signer (SHA-256 below). If the keystore cache was evicted and a fresh
-# key was generated, the digest differs and this workflow fails BEFORE
-# any upload — an APK signed by a different key is never attached.
+# Signer gate: the APK must carry the project's established CI debug
+# signer (SHA-256 below; the original G3 key was lost to an Actions
+# cache eviction, and the signer below was adopted by owner decision
+# on 2026-11-15 — see docs/AUDITS.md). If the keystore cache was
+# evicted and a fresh key was generated, the digest differs and this
+# workflow fails BEFORE any upload — an APK signed by a different key
+# is never attached.
 
 on:
   workflow_dispatch:
@@ -75,7 +78,7 @@ jobs:
       - name: Stage the hunt APK, verify the signer, write SHA256SUMS.txt
         env:
           RELEASE_TAG: ${{ github.event.inputs.tag || github.ref_name }}
-          EXPECTED_SIGNER_SHA256: "3176e075d152787d2f4d5224d26f42ca38a88563abcc3d4a12cb4a17081e84b4"
+          EXPECTED_SIGNER_SHA256: "450b644c04c408ea19cb039b81e7756f57a777e53f97fe6530143ce3b76b5990"
         run: |
           set -euo pipefail
           VERSION="${RELEASE_TAG#v}"
