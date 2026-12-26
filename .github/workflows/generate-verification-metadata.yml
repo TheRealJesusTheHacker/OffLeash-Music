@@ -67,3 +67,4 @@ jobs:
           name: verification-metadata
           path: gradle/verification-metadata.xml
           if-no-files-found: error
+          retention-days: 7
