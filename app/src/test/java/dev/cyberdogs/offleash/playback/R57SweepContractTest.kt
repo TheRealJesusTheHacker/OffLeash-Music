@@ -459,20 +459,25 @@ zipStorePath=wrapper/dists""".trim(),
         )
         assertEquals(
             ".github/workflows/android.yml's SHA-256 is " +
-                "pinned (4,444 bytes) — this workflow IS " +
+                "pinned (4,524 bytes) — this workflow IS " +
                 "the gate (it runs the unit tests and " +
                 "builds the APK); dropping the app " +
                 "unit-test task from its test step ran " +
                 "green across R47–R56 this round, so the " +
                 "gate's own text is now a test-visible " +
                 "surface, extending round 56's repo-root " +
-                "build pins by their own precedent",
-            "a51db572d13d22518036e2998513124a679bf436be5943f8de37fd0c2f2e2055",
+                "build pins by their own precedent. " +
+                "Re-pinned 2026-12-26 for the merged " +
+                "Dependabot action bumps (cache 6.1.0, " +
+                "setup-java 6.2.0, upload-artifact " +
+                "7.0.2) and the artifact-retention " +
+                "caps; the gate logic is untouched",
+            "ca6e0164998f60a42254d8622ea71414c06f9387a3dadca7e191d2fc5345d9eb",
             sha256(repoFile(".github/workflows/android.yml")),
         )
         assertEquals(
             ".github/workflows/release.yml's SHA-256 is " +
-                "pinned (5,422 bytes) — the release route " +
+                "pinned (5,434 bytes) — the release route " +
                 "carries the expected signer digest and " +
                 "the asset-attach step; it shares the " +
                 "gate's test step and is pinned for the " +
@@ -482,17 +487,25 @@ zipStorePath=wrapper/dists""".trim(),
                 "owner adopted the replacement signer, " +
                 "so the expected digest and the header " +
                 "comment changed; the fail-closed gate " +
-                "logic is untouched (docs/AUDITS.md)",
-            "560d1a6e97f8f5b2bb8682647f76e5ea46e8cb422d090f485985b992cdc23072",
+                "logic is untouched (docs/AUDITS.md). " +
+                "Re-pinned again 2026-12-26 for the " +
+                "merged Dependabot cache 6.1.0 and " +
+                "setup-java 6.2.0 action bumps only",
+            "67c3f4f5abe415701bbaa8b80023a60b58f82475cceda899e2dd9f61cfd91e6d",
             sha256(repoFile(".github/workflows/release.yml")),
         )
         assertEquals(
             ".github/workflows/generate-verification-" +
-                "metadata.yml's SHA-256 is pinned (2,964 " +
+                "metadata.yml's SHA-256 is pinned (3,004 " +
                 "bytes) — the regeneration path for the " +
                 "hash lock round 56 pinned; its text is " +
-                "part of the same supply-chain surface",
-            "ab4671ca526bdf830219487b8e0d91dd05e828308feba309e1b2d44713ea5c87",
+                "part of the same supply-chain surface. " +
+                "Re-pinned 2026-12-26 for the merged " +
+                "Dependabot setup-java 6.2.0 and " +
+                "upload-artifact 7.0.2 bumps and the " +
+                "artifact-retention cap; its text is " +
+                "otherwise unchanged",
+            "c973e3a23a661fedd5ecc62bb9fa40b93722a194a20b33a671b1d42c09f06bd3",
             sha256(
                 repoFile(
                     ".github/workflows/generate-verification-metadata.yml",
